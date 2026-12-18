@@ -1,0 +1,76 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import ClientCard from '@/components/ClientCard.astro';
+import { SITE } from '@/data/site';
+import { clientByKey } from '@/data/clients';
+const path = '/clients/clash-meta/';
+const cmfa = clientByKey('cmfa');
+const clashx = clientByKey('clashx-meta');
+---
+
+<Page
+  title={`Clash Meta 客户端：Android 版与 ClashX Meta 来源说明 | ${SITE.name}`}
+  description="Clash Meta 系客户端说明：名称里带 Meta 的客户端有哪些、Clash Meta for Android 与 ClashX Meta 的官方项目来源、支持系统与安装包形式，以及“Meta 内核”与 Mihomo 的对应关系和与灵动云订阅的兼容情况。"
+  {path}
+  h1="Clash Meta 系客户端：Clash Meta for Android 与 ClashX Meta"
+  eyebrow="Client · Meta"
+  lead="“Clash Meta”这个名字现在指向两类东西：一是内核的旧名，二是名称里保留了 Meta 字样的客户端。这一页介绍后者，并说明它们与内核的关系。"
+  crumbs={[
+    { href: '/clients/', label: '客户端' },
+    { href: path, label: 'Clash Meta 系客户端' },
+  ]}
+  metaNote={`项目信息核对于 ${SITE.clientsCheckedAt}`}
+>
+  <h2>“Clash Meta”指什么</h2>
+  <ul>
+    <li><strong>作为内核名</strong>：Clash.Meta 是原版 Clash 的分支，现已更名为 mihomo。客户端设置里出现的“Meta 内核”，就是 mihomo。内核的介绍见 <a href="/clients/mihomo/">Mihomo 内核</a>。</li>
+    <li><strong>作为客户端名的一部分</strong>：有两款由 MetaCubeX 组织发布的客户端沿用了这个名字，分别面向 Android 和 macOS，也就是下面两张卡片。</li>
+  </ul>
+  <p>更名的来龙去脉见 <a href="/articles/clash-meta-and-mihomo/">Clash Meta 与 Mihomo 有什么关系</a>。</p>
+
+  <h2>两款 Meta 系客户端</h2>
+  <div class="grid" style="gap:18px">
+    <ClientCard c={cmfa} />
+    <ClientCard c={clashx} />
+  </div>
+
+  <h2>Clash Meta for Android 的安装包怎么认</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">文件名里的关键字</th><th scope="col">对应设备</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>arm64-v8a</code></th><td>近几年的绝大多数 Android 手机和平板</td></tr>
+        <tr><th scope="row"><code>armeabi-v7a</code></th><td>较老的 32 位设备、部分电视盒</td></tr>
+        <tr><th scope="row"><code>x86</code> / <code>x86_64</code></th><td>模拟器与少数 x86 平板</td></tr>
+        <tr><th scope="row"><code>universal</code></th><td>包含全部架构，体积最大，不确定架构时选它</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>它通过 Android 的系统 VPN 服务接管流量，首次启动会弹出建立 VPN 连接的确认框。安装与导入步骤见 <a href="/guides/android/">Android 教程</a>。</p>
+
+  <h2>ClashX Meta 适合谁</h2>
+  <p>ClashX Meta 常驻在 macOS 菜单栏，没有完整的主窗口，操作集中在切换节点、切换模式和开关系统代理上。习惯从菜单栏快速切换、不需要在界面里管理规则的用户会觉得它顺手。需要完整界面的话，macOS 上还可以选择 Clash Verge Rev 或 FlClash。它的发行包是 zip 压缩包，芯片支持情况以项目发行页为准。</p>
+
+  <h2>与灵动云订阅的兼容情况</h2>
+  <p>灵动云的公开资料里提到的是 FlClash、Clash Verge Rev 和 Mihomo，没有提到这两款客户端。它们同样使用 mihomo 内核，读取的是同一种配置格式，但本站没有测试过，所以只能如实写“以实际结果为准”。如果你希望有资料依据，Android 上可以用 FlClash，macOS 上可以用 Clash Verge Rev。</p>
+  <p>无论用哪一款，都需要先取得灵动云的订阅链接，条件见 <a href="/subscription/">订阅申请条件</a>。</p>
+
+  <h2>常见的名称混淆</h2>
+  <ul>
+    <li><strong>Clash for Android</strong> 是早期的原版 Android 客户端，已停止维护，与 Clash Meta for Android 不是同一个项目。</li>
+    <li><strong>ClashX</strong> 与 ClashX Pro 是原版内核时代的 macOS 客户端，ClashX Meta 是换用 Meta 内核的版本。</li>
+    <li>应用商店或下载站里名字相近的应用，只要不是来自上面卡片里的仓库地址，就不是这两个项目发布的。</li>
+  </ul>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/clients/mihomo/', label: 'Mihomo 内核' },
+      { href: '/articles/clash-meta-and-mihomo/', label: '文章：Clash Meta 与 Mihomo 的关系' },
+      { href: '/guides/android/', label: 'Android 教程' },
+      { href: '/guides/macos/', label: 'macOS 教程' },
+      { href: '/clients/', label: '客户端生态阵容' },
+    ]}
+  />
+</Page>

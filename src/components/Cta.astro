@@ -1,0 +1,31 @@
+---
+// 收尾区：注册入口 + 灵动云客服渠道提示。场景 6（品牌深紫渐变）。
+import Aff from './Aff.astro';
+import { DISCLOSURE_SHORT } from '@/data/site';
+interface Props {
+  title?: string;
+  text?: string;
+  /** 紧跟在浅色区块之后时，顶部自带深色衬底 */
+  afterLight?: boolean;
+}
+const {
+  afterLight = false,
+  title = '先用官方客户端，再决定要不要申请 Clash 订阅',
+  text = '灵动云的官方客户端对所有套餐开放；想用 Clash Verge Rev、FlClash 这类第三方客户端，需要年付且实付满 ¥200 后向灵动云客服申请订阅链接，资格由客服确认。',
+} = Astro.props;
+---
+
+<section class:list={['sec', 'cta', { 'dk-top': afterLight }]} data-scene="6" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta__box rv">
+      <h2 id="cta-h">{title}</h2>
+      <p>{text}</p>
+      <div class="cta__btns">
+        <Aff>前往灵动云注册</Aff>
+        <a class="btn btn--ghost" href="/pricing/">查看套餐与订阅资格</a>
+        <a class="btn btn--ghost" href="/faq/">常见问题</a>
+      </div>
+      <p class="note cta__note">{DISCLOSURE_SHORT}</p>
+    </div>
+  </div>
+</section>

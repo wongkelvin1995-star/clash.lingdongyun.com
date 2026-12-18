@@ -1,0 +1,111 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import GuideNote from '@/components/GuideNote.astro';
+import { SITE } from '@/data/site';
+import { clientByKey, DASHBOARD } from '@/data/clients';
+const path = '/guides/linux/';
+const cvr = clientByKey('clash-verge-rev');
+const m = clientByKey('mihomo');
+---
+
+<Page
+  title={`Linux Clash 配置教程：图形客户端与 Mihomo 内核两种用法 | ${SITE.name}`}
+  description="Linux Clash 配置教程：桌面发行版用 deb 或 rpm 安装 Clash Verge Rev 并导入订阅，服务器与无界面设备直接运行 Mihomo 内核并用 systemd 常驻，以及终端代理环境变量与 TUN 权限的说明。"
+  {path}
+  h1="Linux Clash 配置教程：图形客户端与 Mihomo 内核"
+  eyebrow="Guide · Linux"
+  lead="Linux 上分两条路：有桌面环境就装图形客户端，没有就直接运行内核。灵动云官方客户端的公开资料里没有 Linux 版本，所以 Linux 用户只能通过 Clash 订阅使用。"
+  crumbs={[
+    { href: '/guides/subscription/', label: '教程' },
+    { href: path, label: 'Linux' },
+  ]}
+>
+  <GuideNote />
+
+  <h2>路线一：桌面发行版，使用 Clash Verge Rev</h2>
+  <ol class="steps">
+    <li>
+      <strong>下载对应的软件包</strong>
+      打开 <a href={cvr.releases} rel="noopener nofollow" target="_blank">Clash Verge Rev 发行页</a>。Debian、Ubuntu 及其衍生版下载 <code>.deb</code>；Fedora、openSUSE 等下载 <code>.rpm</code>。普通电脑选 amd64 / x86_64，ARM 设备选 arm64 / aarch64。
+    </li>
+    <li>
+      <strong>安装</strong>
+      在下载目录里用包管理器安装，依赖会自动补齐：
+      <pre><code># Debian / Ubuntu
+sudo apt install ./下载的文件名.deb
+
+# Fedora
+sudo dnf install ./下载的文件名.rpm</code></pre>
+    </li>
+    <li>
+      <strong>导入订阅</strong>
+      从应用菜单启动，在“订阅”页粘贴订阅链接并导入，点选订阅卡片使其生效。
+    </li>
+    <li>
+      <strong>选节点，开系统代理</strong>
+      在“代理”页选节点，在“设置”页打开系统代理。系统代理对 GNOME、KDE 等桌面环境里的大多数图形程序有效。
+    </li>
+  </ol>
+  <p>较老的发行版可能因为系统里的图形依赖库版本不够而装不上，这时可以改用提供 AppImage 的 FlClash 或 Clash Nyanpasu，AppImage 不需要安装，加上执行权限即可运行。</p>
+
+  <h2>路线二：服务器或无界面设备，直接运行 Mihomo</h2>
+  <ol class="steps">
+    <li>
+      <strong>下载内核</strong>
+      在 <a href={m.releases} rel="noopener nofollow" target="_blank">mihomo 发行页</a>找到与设备架构对应的文件，例如 <code>mihomo-linux-amd64-compatible-版本号.gz</code>。也可以直接下载 deb 或 rpm 软件包。
+    </li>
+    <li>
+      <strong>解压并放到系统路径</strong>
+      <pre><code>gunzip mihomo-linux-amd64-compatible-版本号.gz
+chmod +x mihomo-linux-amd64-compatible-版本号
+sudo mv mihomo-linux-amd64-compatible-版本号 /usr/local/bin/mihomo</code></pre>
+    </li>
+    <li>
+      <strong>准备配置文件</strong>
+      新建目录 <code>/etc/mihomo</code>，把订阅内容保存为其中的 <code>config.yaml</code>。部分服务商会根据请求方的标识返回不同格式的内容，如果下载到的不是 YAML 配置，请向灵动云客服询问适用于内核直接使用的获取方式。
+    </li>
+    <li>
+      <strong>试运行</strong>
+      <pre><code>sudo mihomo -d /etc/mihomo</code></pre>
+      终端输出里没有报错，并显示监听端口，就说明内核已经在工作。
+    </li>
+  </ol>
+
+  <h3>用 systemd 常驻</h3>
+  <p>下面是一个最简的服务文件示意，保存为 <code>/etc/systemd/system/mihomo.service</code>。完整写法与以非 root 身份运行所需的权限设置，以 <a href={m.homepage} rel="noopener nofollow" target="_blank">mihomo 文档</a>为准。</p>
+  <pre><code>[Unit]
+Description=mihomo
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/mihomo -d /etc/mihomo
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+  <pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now mihomo</code></pre>
+
+  <h3>网页面板</h3>
+  <p>无界面设备上可以配合 {DASHBOARD.name} 使用，它是 {DASHBOARD.intro}来源：<a href={DASHBOARD.repo} rel="noopener nofollow" target="_blank">{DASHBOARD.repoLabel}</a>。对外开放控制接口时务必设置访问密钥，不要把它暴露在公网上。</p>
+
+  <h2>终端程序走代理</h2>
+  <p>命令行工具大多不读取桌面环境的系统代理设置，需要设置环境变量，端口以你的配置为准：</p>
+  <pre><code>export https_proxy=http://127.0.0.1:端口 http_proxy=http://127.0.0.1:端口</code></pre>
+  <p>想让所有程序都走代理而不逐个设置，使用 TUN 模式。TUN 需要 root 权限或相应的网络管理权限。</p>
+
+  <h2>订阅资格提醒</h2>
+  <p>因为没有官方客户端可用，Linux 用户在购买灵动云之前要先确认订单符合订阅申请条件。穿云年付 ¥99 达不到 ¥200 的门槛，月付订单也不在申请条件内，这两种情况在 Linux 上都无法使用。详见 <a href="/pricing/">套餐与订阅资格中心</a>。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/clients/mihomo/', label: 'Mihomo 内核' },
+      { href: '/guides/subscription/', label: '订阅导入与安全' },
+      { href: '/articles/linux-clash-client-ecosystem/', label: '文章：Linux 客户端生态' },
+      { href: '/download/', label: '官方下载入口' },
+      { href: '/subscription/', label: '订阅申请条件' },
+    ]}
+  />
+</Page>

@@ -1,0 +1,29 @@
+---
+import Page from '@/layouts/Page.astro';
+import FaqHub from '@/components/FaqHub.astro';
+import { SITE } from '@/data/site';
+import { FAQ, FAQ_COUNT, faqJsonLd } from '@/data/faq';
+const path = '/faq/';
+---
+
+<Page
+  title={`Clash 常见问题 FAQ：订阅申请、客户端兼容、套餐流量与售后 | ${SITE.name}`}
+  description={`Clash灵动云常见问题中心，共 ${FAQ_COUNT} 个问答，分为 Clash 基础知识、Clash 机场选购、灵动云订阅申请、客户端兼容性、套餐价格与流量、订阅链接安全、网络连接异常、官方客服及售后八类。`}
+  {path}
+  h1="Clash 常见问题 FAQ"
+  eyebrow="FAQ Knowledge Hub"
+  lead={`${FAQ_COUNT} 个问题，分 ${FAQ.length} 类。点分类可以只看一类，点问题展开答案。答案里涉及灵动云的资料核对于 ${SITE.factsCheckedAt}。`}
+  crumbs={[{ href: path, label: '常见问题' }]}
+  tone="dark"
+  wide
+  jsonld={[faqJsonLd()]}
+>
+  <FaqHub />
+
+  <h2>没有找到答案</h2>
+  <ul>
+    <li>订单、订阅申请、退款与账号问题：联系灵动云客服，渠道见 <a href="/articles/lingdongyun-clash-faq-after-sales/">售后服务指南</a>。</li>
+    <li>客户端本身的功能与报错：查阅对应项目的文档与仓库，入口见 <a href="/clients/">客户端生态阵容</a>。</li>
+    <li>本站内容有误：见 <a href="/feedback/">用户反馈说明</a>。</li>
+  </ul>
+</Page>

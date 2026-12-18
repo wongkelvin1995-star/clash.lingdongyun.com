@@ -1,0 +1,94 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import GuideNote from '@/components/GuideNote.astro';
+import { SITE } from '@/data/site';
+import { clientByKey } from '@/data/clients';
+const path = '/guides/windows/';
+const c = clientByKey('clash-verge-rev');
+const jsonld = [
+  {
+    '@type': 'HowTo',
+    name: 'Windows 上安装 Clash Verge Rev 并导入订阅',
+    step: ['从项目发行页下载安装包', '运行安装程序', '导入订阅链接', '选择节点', '打开系统代理', '验证连接'].map((name, i) => ({ '@type': 'HowToStep', position: i + 1, name })),
+  },
+];
+---
+
+<Page
+  title={`Windows Clash 配置教程：Clash Verge Rev 安装与订阅导入 | ${SITE.name}`}
+  description="Windows Clash 配置教程：从官方发行页下载 Clash Verge Rev、选择 x64 或 ARM64 安装包、导入灵动云订阅链接、选择节点、开启系统代理与 TUN 模式的分步说明，以及安装被拦截时的处理方法。"
+  {path}
+  h1="Windows Clash 配置教程：Clash Verge Rev 安装与订阅导入"
+  eyebrow="Guide · Windows"
+  lead="六个步骤，从下载到验证连接。全程使用 Clash Verge Rev，安装包只从它的 GitHub 发行页获取。"
+  crumbs={[
+    { href: '/guides/subscription/', label: '教程' },
+    { href: path, label: 'Windows' },
+  ]}
+  {jsonld}
+>
+  <GuideNote />
+
+  <h2>准备</h2>
+  <ul>
+    <li>一台 Windows 10 或 Windows 11 电脑。具体的最低版本要求以项目发行说明为准。</li>
+    <li>已经从灵动云客服处取得的订阅链接。</li>
+    <li>退出其他正在运行的代理或 VPN 软件，包括灵动云官方客户端，避免互相覆盖系统代理设置。</li>
+  </ul>
+
+  <h2>分步操作</h2>
+  <ol class="steps">
+    <li>
+      <strong>下载安装包</strong>
+      打开 <a href={c.releases} rel="noopener nofollow" target="_blank">Clash Verge Rev 发行页</a>，在最新版本的 Assets 列表里找到文件名以 <code>x64-setup.exe</code> 结尾的文件。ARM 处理器的电脑选 <code>arm64-setup.exe</code>。
+    </li>
+    <li>
+      <strong>安装</strong>
+      双击运行安装程序，按提示完成。如果安装后界面是空白的，说明系统缺少 WebView2 运行时，改为下载文件名带 <code>fixed_webview2</code> 的版本。
+    </li>
+    <li>
+      <strong>导入订阅</strong>
+      打开软件，进入“订阅”页，把订阅链接粘贴到顶部的输入框，点击导入。导入成功后列表里会出现一张订阅卡片，点一下让它成为当前使用的订阅。
+    </li>
+    <li>
+      <strong>选择节点</strong>
+      进入“代理”页，保持“规则”模式，在代理组里点选一个节点。可以先点延迟测试，再选数值较低的那个。
+    </li>
+    <li>
+      <strong>打开系统代理</strong>
+      进入“设置”页，打开“系统代理”开关。这时浏览器的流量会经过客户端。
+    </li>
+    <li>
+      <strong>验证</strong>
+      用浏览器打开一个平时需要代理才能访问的网站。再回到客户端的“连接”页，能看到刚才的请求和它走的节点，就说明配置生效了。
+    </li>
+  </ol>
+
+  <h2>什么时候开 TUN 模式</h2>
+  <p>系统代理只对遵循系统代理设置的程序有效。如果某个程序开了系统代理仍然不走代理，常见的有命令行工具、部分游戏和少数桌面软件，可以在“设置”页打开 TUN（虚拟网卡）模式。首次开启会请求管理员权限，或者提示安装服务，按提示确认即可。日常只用浏览器的话不需要开。</p>
+
+  <h2>安装被拦截怎么办</h2>
+  <ul>
+    <li><strong>SmartScreen 提示“已保护你的电脑”</strong>：开源软件常见。先确认文件确实来自上面的发行页，再点“更多信息”选择仍要运行。</li>
+    <li><strong>安全软件拦截</strong>：同样先核对来源。来源不明的安装包不要放行。</li>
+    <li><strong>端口被占用</strong>：日志里出现端口相关报错时，退出其他代理软件，或在设置里换一个端口。</li>
+  </ul>
+
+  <h2>设置订阅自动更新</h2>
+  <p>在“订阅”页的订阅卡片上打开编辑，设置更新间隔。节点有调整时客户端会自动拉取新配置。卡片上显示的已用流量和到期时间来自服务商返回的信息，是否显示取决于服务商。</p>
+
+  <h2>备选客户端</h2>
+  <p>Windows 上还可以使用 FlClash、Clash Party 和 Clash Nyanpasu，导入订阅的思路相同：找到“订阅”或“配置”页，粘贴链接，选中后开启代理。各款的差别见 <a href="/articles/windows-clash-client-compatibility/">Windows Clash 客户端兼容性与常见问题</a>。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/guides/subscription/', label: '订阅导入与安全' },
+      { href: '/clients/clash-verge-rev/', label: 'Clash Verge Rev 配置指南' },
+      { href: '/articles/windows-clash-client-compatibility/', label: '文章：Windows 客户端兼容性' },
+      { href: '/download/', label: '官方下载入口' },
+      { href: '/faq/#faq-trouble', label: 'FAQ：网络连接异常' },
+    ]}
+  />
+</Page>

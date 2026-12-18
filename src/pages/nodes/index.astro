@@ -1,0 +1,89 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE, BRAND, MAIN } from '@/data/site';
+const path = '/nodes/';
+---
+
+<Page
+  title={`Clash 节点与延迟：灵动云节点地区、倍率与选节点方法 | ${SITE.name}`}
+  description={`Clash 节点知识页：灵动云 ${BRAND.nodeTotal} 个节点的地区分布与计费倍率、IEPL 与 IPLC 线路类型、客户端延迟数字的含义、在 Clash 客户端里选择节点与使用自动选择分组的方法，以及流量是怎样被扣减的。`}
+  {path}
+  h1="Clash 节点、延迟与流量：灵动云节点地区与选节点方法"
+  eyebrow="Nodes"
+  lead="节点是你的流量实际经过的那台服务器。这一页先列出灵动云的节点资料，再说明在 Clash 客户端里怎么看延迟、怎么选节点、流量怎么算。"
+  crumbs={[{ href: path, label: '节点与流量' }]}
+  metaNote={`节点资料核对于 ${SITE.factsCheckedAt}`}
+>
+  <h2>灵动云的节点地区</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">地区</th><th scope="col">节点数</th><th scope="col">流量倍率</th><th scope="col">常见用途</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">香港</th><td>20</td><td>1x</td><td>日常浏览、对延迟敏感的应用</td></tr>
+        <tr><th scope="row">新加坡</th><td>10</td><td>1x</td><td>日常浏览、东南亚地区的服务</td></tr>
+        <tr><th scope="row">台湾</th><td>10</td><td>1x</td><td>台湾地区的内容与服务</td></tr>
+        <tr><th scope="row">日本</th><td>10</td><td>1x</td><td>日本地区的内容与服务</td></tr>
+        <tr><th scope="row">美国</th><td>10</td><td>1x</td><td>需要美国出口的服务</td></tr>
+      </tbody>
+      <caption>共 {BRAND.nodeTotal} 个节点，来自灵动云的公开资料。节点数量可能调整，以客户端里实际显示的为准。</caption>
+    </table>
+  </div>
+  <p>本站没有对这些节点做过测速，这里不给出任何延迟或速度数字。主站记录过单次的延迟读数，见<a href={MAIN.records} rel="noopener">主站的实测记录</a>，那里写明了测试日期、条件和局限。</p>
+
+  <h2>线路类型</h2>
+  <ul>
+    <li><strong>周期套餐</strong>（拂风、驭浪、破晓、凌霄）：{BRAND.lines.periodic}。</li>
+    <li><strong>穿云</strong>：{BRAND.lines.chuanyun}。</li>
+  </ul>
+  <p>IEPL 与 IPLC 都是运营商提供的跨境专线，流量走专用的线路而不是公共互联网的国际出口。专线只解决跨境这一段：你家里的宽带、到专线入口的线路、节点所在机房的带宽，都会影响最终速度。线路类型以灵动云的套餐资料为准。</p>
+
+  <h2>客户端里的延迟是什么</h2>
+  <p>在 Clash 系客户端的代理页点“延迟测试”，每个节点后面会出现一个以毫秒为单位的数字。它的测法是：客户端经由这个节点，向一个测试地址发起一次请求，记录从发出到收到响应用了多久。</p>
+  <ul>
+    <li>它反映的是<strong>响应快慢</strong>，数字越小，打开网页时的“第一下”越快。</li>
+    <li>它<strong>不反映带宽</strong>。延迟 30 毫秒的节点，下载速度不一定比 80 毫秒的快。</li>
+    <li>它是<strong>瞬时值</strong>。同一个节点在晚高峰和凌晨测，结果可能相差很多。</li>
+    <li>显示“超时”不一定是节点坏了，也可能是测试地址本身一时访问不到，多测一次再判断。</li>
+  </ul>
+
+  <h2>在 Clash 客户端里怎么选节点</h2>
+  <ol class="steps">
+    <li><strong>先按地区选</strong>没有地区要求时选离你近的地区，通常是香港或新加坡。某项服务只在特定地区提供时，选对应地区。</li>
+    <li><strong>同地区里看延迟</strong>对同一地区的节点做一次延迟测试，选数值较低且稳定的。</li>
+    <li><strong>慢了先换同地区的另一个</strong>单个节点慢或连不上时，先在同地区里换，而不是换地区。</li>
+    <li><strong>嫌手动麻烦就用自动分组</strong>订阅里如果带有“自动选择”一类的代理组，内核会定期测延迟并自动选用最低的那个。</li>
+  </ol>
+  <p>自动选择、故障转移这些分组类型的工作方式，见 <a href="/articles/clash-node-latency-bandwidth-traffic/">Clash 节点延迟、带宽及流量知识</a>。</p>
+
+  <h2>流量与倍率</h2>
+  <p>套餐里的流量是计量额度，上传和下载都算。扣减的公式是：</p>
+  <p class="callout"><strong>扣减的流量 = 实际用量 × 节点倍率</strong></p>
+  <p>倍率为 1 时，用 1 GB 扣 1 GB。有的服务商会给部分节点设置高于 1 的倍率，用这些节点会更快耗尽流量。灵动云的资料显示{BRAND.multiplier}，不需要在选节点时考虑倍率。</p>
+  <ul>
+    <li>周期套餐的流量每月重置，没用完的不结转。</li>
+    <li>月内用完可以购买同档的重置包，价格等于该套餐的月付价。</li>
+    <li>不限同时在线台数，但所有设备共用同一份流量额度。</li>
+  </ul>
+  <p>各档套餐的流量与价格见 <a href="/pricing/">套餐与订阅资格中心</a>。</p>
+
+  <h2>速度慢的常见原因</h2>
+  <ul>
+    <li><strong>时段</strong>：晚间是使用高峰，线路负载高。</li>
+    <li><strong>本地网络</strong>：无线信号弱、宽带本身拥堵。换成有线或换个位置再试。</li>
+    <li><strong>节点负载</strong>：单个节点用的人多。换同地区的其他节点。</li>
+    <li><strong>规则没有命中</strong>：目标网站走了直连。在客户端的连接页查看它实际走的是哪条线路。</li>
+  </ul>
+  <p>排查之后仍然异常，把时间、节点名称、客户端与版本提供给灵动云客服。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/articles/clash-node-latency-bandwidth-traffic/', label: '文章：延迟、带宽与流量详解' },
+      { href: '/pricing/', label: '套餐与订阅资格中心' },
+      { href: '/guides/subscription/', label: '订阅导入与安全' },
+      { href: '/airport-guide/', label: 'Clash 机场选购指南' },
+      { href: '/faq/#faq-trouble', label: 'FAQ：网络连接异常' },
+    ]}
+  />
+</Page>

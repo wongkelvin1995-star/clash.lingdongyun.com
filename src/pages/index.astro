@@ -1,0 +1,470 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Aff from '@/components/Aff.astro';
+import PlanCenter from '@/components/PlanCenter.astro';
+import FaqHub from '@/components/FaqHub.astro';
+import { SITE, BRAND, MAIN, DISCLOSURE_SHORT } from '@/data/site';
+import { CLIENTS, OS_LIST, OS_PICK, clientByKey, osLabel } from '@/data/clients';
+import { OTHER_PLANS } from '@/data/plans';
+import { FAQ, FAQ_COUNT } from '@/data/faq';
+import { LOG } from '@/data/log';
+
+const title = 'Clash灵动云官网 - Clash机场订阅、Clash机场推荐与客户端服务';
+const description =
+  'Clash灵动云提供品牌网络服务及Clash订阅资讯，涵盖Clash机场、Clash机场订阅、套餐选购、客户端兼容性、Clash Verge Rev配置指南、网络节点知识与常见问题，帮助用户了解灵动云Clash订阅政策及多设备连接方案。';
+
+const posts = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const stack = ['clash-verge-rev', 'flclash', 'cmfa', 'clash-party', 'mihomo'].map(clientByKey);
+const faqHome = FAQ.map((g) => ({ ...g, items: g.items.slice(0, 2) }));
+const tagCls = { yes: 'tag tag--ok', no: 'tag tag--no', ask: 'tag tag--ask' } as const;
+const subLabel = { yes: '可申请', no: '未达到门槛', ask: '需问客服' } as const;
+---
+
+<Base {title} {description} path="/" scene={1} updated={SITE.updatedAt}>
+  <!-- 1 品牌首屏 · 场景 1：深紫星云、原创猫咪 IP、动态光束 -->
+  <section class="hero" data-scene="1">
+    <div class="wrap">
+      <div class="hero__in">
+        <div>
+          <ul class="hero__id tags">
+            <li class="tag">{SITE.enName}</li>
+            <li class="tag">{SITE.identityLabel}</li>
+          </ul>
+          <h1>2026-2027 Clash机场订阅 · <span class="grad">灵动云Clash网络服务中心</span></h1>
+          <p class="hero__slogan grad">{SITE.slogan}</p>
+          <p class="hero__lead">
+            这里把灵动云的 Clash 订阅政策、套餐价格、Clash 客户端生态和机场选购知识整理在一处：哪些订单能申请 Clash 订阅链接、各系统用哪款客户端、去哪里下载、遇到问题找谁。
+          </p>
+          <div class="hero__cta">
+            <Aff>前往灵动云注册</Aff>
+            <a class="btn btn--ghost" href="/subscription/">先看订阅申请条件</a>
+            <a class="btn btn--ghost" href="/clients/">客户端生态</a>
+          </div>
+          <p class="note">{DISCLOSURE_SHORT}</p>
+        </div>
+        <div class="hero__art px">
+          <img class="cat cat--moon" src="/brand/clash-cat-moon.webp" alt="趴在紫色月亮上睡觉的小猫插画，周围有星光" width="352" height="352" fetchpriority="high" decoding="async" />
+        </div>
+      </div>
+      <ul class="hero__facts" aria-label="灵动云公开资料要点">
+        <li><b>{BRAND.nodeTotal} 个</b><span>节点，分布在 5 个地区</span></li>
+        <li><b>1 倍</b><span>全部节点按 1 倍流量计费</span></li>
+        <li><b>¥20 起</b><span>拂风月付，每月 100 GB</span></li>
+        <li><b>年付满 ¥200</b><span>可向客服申请 Clash 订阅链接</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 什么是 Clash · 场景 2：紫色流体 -->
+  <section class="sec" data-scene="2" aria-labelledby="h-clash">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">What is Clash</p>
+        <h2 id="h-clash">什么是 Clash</h2>
+        <p>Clash 是一种按规则分流的代理工具。它由四样东西组成，弄清它们各自是谁做的，后面的内容就都好理解了。</p>
+      </div>
+      <div class="grid g4">
+        <article class="card rv"><h3>内核</h3><p>真正干活的程序。原版 Clash 已在 2023 年 11 月停止维护，现在用的是延续其格式的 mihomo。</p></article>
+        <article class="card rv"><h3>配置文件</h3><p>一份 YAML 文本，写着有哪些节点、怎么分组、哪些网站走哪条线路。</p></article>
+        <article class="card rv"><h3>图形客户端</h3><p>套在内核外面的界面，例如 Clash Verge Rev 和 FlClash。它们是开源软件，本身不带节点。</p></article>
+        <article class="card rv"><h3>订阅</h3><p>服务商给的一个链接，客户端定期下载它来得到配置。节点和流量都来自这里。</p></article>
+      </div>
+      <div class="sec__more">
+        <a class="btn btn--ghost" href="/clash/">完整了解 Clash 是什么</a>
+        <a class="btn btn--ghost" href="/articles/clash-vs-vpn/">Clash 与 VPN 的区别</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 灵动云与 Clash 订阅服务介绍 -->
+  <section class="sec" data-scene="2" aria-labelledby="h-brand">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">LingDongYun × Clash</p>
+        <h2 id="h-brand">灵动云与 Clash 订阅服务</h2>
+        <p>灵动云是服务商，Clash 是工具。灵动云的默认用法并不是 Clash，这一点决定了你该怎么买。</p>
+      </div>
+      <div class="grid g2">
+        <div class="card rv">
+          <h3>默认方式：灵动云官方客户端</h3>
+          <p>灵动云（{BRAND.enName}）成立于 {BRAND.founded}，默认通过它自己的客户端提供服务，支持 {BRAND.officialClient.platforms.join('、')}，在{BRAND.officialClient.source}获取。<strong>所有套餐都能用，不需要订阅链接。</strong></p>
+          <p>{BRAND.officialClient.ios}。</p>
+        </div>
+        <div class="card rv">
+          <h3>可选方式：Clash 第三方订阅</h3>
+          <p>想用 Clash Verge Rev、FlClash 这类第三方客户端，需要一条订阅链接。它不是每个套餐都自带的：{BRAND.thirdPartySub.rule}，{BRAND.thirdPartySub.confirm}。</p>
+          <p><a href="/subscription/">查看申请条件与步骤</a></p>
+        </div>
+      </div>
+      <figure class="banner rv" style="margin-top:18px">
+        <picture>
+          <source media="(max-width: 600px)" srcset="/brand/lingdongyun-brand-banner-480.webp" />
+          <img src="/brand/lingdongyun-brand-banner.webp" alt="灵动云品牌横幅：紫色星形图标与“灵动云 LINGDONGYUN”字样" width="799" height="400" loading="lazy" decoding="async" />
+        </picture>
+        <figcaption>灵动云品牌标识。本站是灵动云旗下的 Clash 订阅服务专题官网。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 Clash 机场订阅服务中心 -->
+  <section class="sec" data-scene="2" aria-labelledby="h-sub">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Subscription Center</p>
+        <h2 id="h-sub">Clash 机场订阅服务中心</h2>
+        <p>“Clash 机场订阅”指的是服务商提供的、Clash 系客户端能直接读取的订阅链接。围绕它有三件事要做。</p>
+      </div>
+      <ol class="grid g3" style="list-style:none">
+        <li class="card card--link rv"><p class="stack__n">01 · 弄清资格</p><h3><a class="stretch" href="/subscription/">订阅是什么、谁能申请</a></h3><p>订阅链接里有什么，灵动云的申请门槛，以及哪些情形需要先问客服。</p></li>
+        <li class="card card--link rv"><p class="stack__n">02 · 导入客户端</p><h3><a class="stretch" href="/guides/subscription/">订阅导入与更新</a></h3><p>拿到链接后怎么导入、怎么设置自动更新、流量与到期时间在哪里看。</p></li>
+        <li class="card card--link rv"><p class="stack__n">03 · 保管好链接</p><h3><a class="stretch" href="/articles/clash-subscription-link-safety/">订阅链接安全</a></h3><p>链接等同账号凭证。常见的泄露途径，以及泄露之后该怎么处理。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5 Clash 机场如何选择 -->
+  <section class="sec" data-scene="2" aria-labelledby="h-choose">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">How to choose</p>
+        <h2 id="h-choose">Clash 机场如何选择</h2>
+        <p>本站不做排名。下面是一套对任何服务商都适用的核对顺序，右边一列是灵动云对应的情况，包括不足。</p>
+      </div>
+      <div class="tbl rv">
+        <table>
+          <thead><tr><th scope="col">核对项</th><th scope="col">为什么要看</th><th scope="col">灵动云的情况</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">每 GB 折算价</th><td>不同套餐流量差别大，折成单价才能比较</td><td>拂风月付约 ¥0.2/GB，档位越高单价越低</td></tr>
+            <tr><th scope="row">流量规则</th><td>是否按月重置、用不完是否作废</td><td>每月重置，不结转；另有流量不过期的流量包</td></tr>
+            <tr><th scope="row">节点倍率</th><td>高倍率节点会更快耗尽流量</td><td>{BRAND.multiplier}</td></tr>
+            <tr><th scope="row">Clash 订阅条件</th><td>有的服务商默认提供，有的有门槛</td><td>有门槛：年付且实付满 ¥200，客服确认</td></tr>
+            <tr><th scope="row">试用与退款</th><td>决定试错成本</td><td>{BRAND.trial}；退款以客服答复为准</td></tr>
+            <tr><th scope="row">成立时间</th><td>预付越久，越要考虑服务的持续性</td><td>{BRAND.founded}成立，时间较短</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sec__more">
+        <a class="btn btn--ghost" href="/airport-guide/">Clash 机场选购指南</a>
+        <a class="btn btn--ghost" href="/articles/clash-airport-buying-guide/">2027 Clash机场推荐选购方法</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 灵动云品牌核心服务要点 · Bento Grid -->
+  <section class="sec" data-scene="2" aria-labelledby="h-adv">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Service Facts</p>
+        <h2 id="h-adv">灵动云品牌核心服务要点</h2>
+        <p>以下内容来自灵动云的公开资料，核对于 {SITE.factsCheckedAt}。本站没有对线路质量做过测试，这里不写任何速度或稳定性结论。</p>
+      </div>
+      <div class="bento">
+        <article class="card b-w3 b-hi rv">
+          <p class="num">{BRAND.nodeTotal}<small>个节点</small></p>
+          <h3 style="margin-top:14px">5 个地区</h3>
+          <ul class="tags">{BRAND.regions.map((r) => <li class="tag">{r.name} {r.nodes}</li>)}</ul>
+        </article>
+        <article class="card b-w3 rv">
+          <p class="num">1x<small>倍率</small></p>
+          <h3 style="margin-top:14px">全部节点 1 倍计费</h3>
+          <p>用多少扣多少，没有需要额外留意的高倍率节点。</p>
+        </article>
+        <article class="card rv"><h3>专线线路</h3><p>周期套餐为 {BRAND.lines.periodic}；穿云为 {BRAND.lines.chuanyun}。</p></article>
+        <article class="card rv"><h3>不限同时在线台数</h3><p>设备数量不设上限，流量仍按套餐额度计算。</p></article>
+        <article class="card rv"><h3>官方客户端全套餐可用</h3><p>{BRAND.officialClient.platforms.join('、')} 都有官方客户端，登录即用。</p></article>
+        <article class="card b-w6 rv">
+          <h3>需要知道的限制</h3>
+          <ul class="list">
+            <li>品牌成立于 {BRAND.founded}，运营时间不长，长周期预付的风险需要自己权衡。</li>
+            <li>{BRAND.trial}，想先体验只能买一个月。</li>
+            <li>Clash 订阅链接有申请门槛，不是买了任何套餐都能拿到。</li>
+            <li>付款方式为{BRAND.payments.join('、')}，{BRAND.paymentNote}。</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 Clash 客户端生态阵容 · 场景 3：堆叠卡片滚动 -->
+  <section class="sec" data-scene="3" aria-labelledby="h-clients">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Client Ecosystem</p>
+        <h2 id="h-clients">Clash 客户端生态阵容</h2>
+        <p>这些都是独立的第三方开源项目，不是灵动云或本站开发的。来源与版本通过各项目的 GitHub 仓库核对于 {SITE.clientsCheckedAt}。</p>
+      </div>
+      <ol class="stack">
+        {
+          stack.map((c, i) => (
+            <li class="stack__card" style={`--i:${i}`}>
+              <div>
+                <p class="stack__n">{String(i + 1).padStart(2, '0')} · {c.kind}</p>
+                <h3>{c.name}</h3>
+                <p class="tagline">{c.tagline}</p>
+                <p>{c.intro}</p>
+                <ul class="tags">{c.os.map((o) => <li class="tag">{osLabel(o)}</li>)}</ul>
+                <div class="stack__links">
+                  <a class="btn btn--ghost btn--sm" href={c.detail ?? '/clients/'}>软件介绍</a>
+                  <a class="btn btn--ghost btn--sm" href={c.guides[0].href}>{c.guides[0].label}</a>
+                  <a class="btn btn--ghost btn--sm" href={c.releases} rel="noopener nofollow" target="_blank">官方发行页</a>
+                </div>
+              </div>
+              <dl class="stack__meta">
+                <div><dt>支持设备</dt><dd>{c.devices}</dd></div>
+                <div><dt>官方项目来源</dt><dd><a href={c.repo} rel="noopener nofollow" target="_blank">{c.repoLabel}</a></dd></div>
+                <div><dt>核对时的最新版本</dt><dd>{c.latest.tag}（{c.latest.date}）</dd></div>
+                <div><dt>与灵动云订阅的兼容情况</dt><dd>{c.compat}</dd></div>
+              </dl>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="sec__more">
+        <a class="btn btn--pri" href="/clients/">查看全部 {CLIENTS.length} 个项目</a>
+        <a class="btn btn--ghost" href="/download/">官方下载入口汇总</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 兼容性中心 · Device Ecosystem -->
+  <section class="sec" data-scene="3" aria-labelledby="h-eco">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Device Ecosystem</p>
+        <h2 id="h-eco">Windows、macOS、Linux 及 Android 兼容性中心</h2>
+        <p>选你的系统，看首选客户端、备选客户端和安装时要注意的一点。</p>
+      </div>
+      <div class="eco" id="eco">
+        <div class="eco__tabs" role="group" aria-label="选择操作系统">
+          {OS_LIST.map((o, i) => <button type="button" class="chip" data-os={o.key} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>)}
+        </div>
+        <div class="eco__panels">
+          {
+            OS_LIST.map((o) => {
+              const pick = OS_PICK[o.key];
+              return (
+                <div class="card eco__panel" data-os-panel={o.key}>
+                  <div class="eco__os">
+                    <h3>{o.label}</h3>
+                    <p>{o.device}</p>
+                    {o.key !== 'ios' && <p><a href={`/guides/${o.key}/`}>{o.label} 配置教程</a></p>}
+                  </div>
+                  <div>
+                    {pick.primary.length + pick.alt.length > 0 && (
+                      <ul class="eco__list">
+                        {pick.primary.map((k) => <li class="eco__item is-pri"><b>{clientByKey(k).name}</b><span>首选 · {clientByKey(k).tagline}</span></li>)}
+                        {pick.alt.map((k) => <li class="eco__item"><b>{clientByKey(k).name}</b><span>备选 · {clientByKey(k).tech}</span></li>)}
+                        {o.key !== 'linux' && <li class="eco__item"><b>灵动云官方客户端</b><span>{o.key === 'ios' ? 'iOS 使用 Nextin，联系客服获取' : '所有套餐可用，不需要订阅链接'}</span></li>}
+                      </ul>
+                    )}
+                    <p class="note" style="margin:14px 0 0">{pick.note}</p>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 套餐及流量价格中心 · 场景 4：深紫玻璃 -->
+  <section class="sec" data-scene="4" aria-labelledby="h-pricing">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Pricing Center</p>
+        <h2 id="h-pricing">灵动云套餐及流量价格中心</h2>
+        <p>切换付款周期，看一次实付、折合每月，以及这笔订单是否达到 Clash 订阅的申请门槛。</p>
+      </div>
+      <PlanCenter compact id="pc-home" />
+      <div class="sec__more">
+        <a class="btn btn--pri" href="/pricing/">完整套餐中心</a>
+        <a class="btn btn--ghost" href={MAIN.pricing} rel="noopener">主站：六档周期完整价格表</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 第三方订阅链接申请政策 -->
+  <section class="sec dk-bot" data-scene="4" aria-labelledby="h-policy">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Subscription Policy</p>
+        <h2 id="h-policy">第三方订阅链接申请政策</h2>
+        <p>下面是当前的申请条件，核对于 {SITE.factsCheckedAt}。政策可能调整，以结算页显示与灵动云客服的答复为准。</p>
+      </div>
+      <div class="grid g2">
+        <div class="card rv">
+          <h3>申请条件</h3>
+          <ol class="steps">
+            <li><strong>订单为年付</strong>月付、季付、半年付订单不在已核对的申请条件内。</li>
+            <li><strong>该订单实付达到 ¥{BRAND.thirdPartySub.threshold}</strong>按实际付款金额计算，不是按原价。</li>
+            <li><strong>客服确认</strong>在用户中心通过在线客服或工单申请，由客服核对订单。</li>
+          </ol>
+        </div>
+        <div class="card rv">
+          <h3>其他套餐的情况</h3>
+          <div class="tbl" style="background:none">
+            <table style="min-width:0">
+              <thead><tr><th scope="col">套餐</th><th scope="col">付款</th><th scope="col">Clash 订阅</th></tr></thead>
+              <tbody>
+                {OTHER_PLANS.map((p) => <tr><th scope="row">{p.name}<small>{p.traffic}</small></th><td>{p.price}</td><td><span class={tagCls[p.sub]}>{subLabel[p.sub]}</span></td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin-top:12px">不符合条件时，直接使用官方客户端即可，功能不受套餐限制。</p>
+        </div>
+      </div>
+      <div class="sec__more"><a class="btn btn--ghost" href="/articles/lingdongyun-clash-subscription-policy/">逐条解读申请条件</a></div>
+    </div>
+  </section>
+
+  <!-- 11 Clash 基础知识及配置教程 · 场景 5：柔和浅紫 -->
+  <section class="sec sec--light jn" data-scene="5" aria-labelledby="h-guides">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Guides</p>
+        <h2 id="h-guides">Clash 基础知识及配置教程</h2>
+        <p>按系统分开写的分步教程：下载、安装、导入订阅、开启代理。先读订阅导入那一篇，其余按你的设备选。</p>
+      </div>
+      <div class="grid g3">
+        <article class="card card--link rv"><h3><a class="stretch" href="/guides/subscription/">订阅导入与安全</a></h3><p>各客户端通用的导入、更新与保管方法。</p></article>
+        <article class="card card--link rv"><h3><a class="stretch" href="/guides/windows/">Windows 教程</a></h3><p>Clash Verge Rev 在 Windows 上的安装与系统代理、TUN 设置。</p></article>
+        <article class="card card--link rv"><h3><a class="stretch" href="/guides/macos/">macOS 教程</a></h3><p>区分 Intel 与 Apple 芯片安装包，处理首次打开的安全提示。</p></article>
+        <article class="card card--link rv"><h3><a class="stretch" href="/guides/android/">Android 教程</a></h3><p>FlClash 的 apk 选择、VPN 权限与后台保活。</p></article>
+        <article class="card card--link rv"><h3><a class="stretch" href="/guides/linux/">Linux 教程</a></h3><p>桌面发行版用图形客户端，服务器直接运行 mihomo。</p></article>
+        <article class="card card--link rv"><h3><a class="stretch" href="/clients/clash-verge-rev/">Clash Verge Rev 配置指南</a></h3><p>这款桌面客户端的来源、安装包和主要功能。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 Clash 节点、延迟及流量知识 -->
+  <section class="sec sec--light jp jn" data-scene="5" aria-labelledby="h-nodes">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Nodes &amp; Traffic</p>
+        <h2 id="h-nodes">Clash 节点、延迟及流量知识</h2>
+        <p>客户端里那一列毫秒数是什么，为什么延迟低不等于速度快，流量是怎么被扣掉的。</p>
+      </div>
+      <div class="grid g3">
+        <article class="card rv"><h3>延迟</h3><p>客户端经由节点向测试地址发一次请求测得的往返时间，反映响应快慢，不代表带宽。</p></article>
+        <article class="card rv"><h3>带宽</h3><p>决定下载速度和视频清晰度的上限，受线路负载和你本地网络共同影响。</p></article>
+        <article class="card rv"><h3>流量与倍率</h3><p>扣量等于实际用量乘以节点倍率。灵动云资料显示全部节点为 1 倍。</p></article>
+      </div>
+      <div class="sec__more">
+        <a class="btn btn--ghost" href="/nodes/">节点地区与选节点方法</a>
+        <a class="btn btn--ghost" href="/articles/clash-node-latency-bandwidth-traffic/">延迟、带宽与流量详解</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 真实用户反馈资讯 -->
+  <section class="sec sec--light jp jn" data-scene="5" aria-labelledby="h-feedback">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Feedback</p>
+        <h2 id="h-feedback">真实用户反馈资讯</h2>
+        <p>本站目前没有刊登任何用户评价，因为还没有一条是本站能够核实的。下面是本站处理反馈的方式。</p>
+      </div>
+      <div class="grid g3">
+        <article class="card rv"><p class="num">0<small>条</small></p><h3 style="margin-top:12px">已核实并刊登的反馈</h3><p>宁可空着，也不放无法验证的好评、评分或截图。</p></article>
+        <article class="card rv"><h3>什么样的反馈会被收录</h3><p>写明使用时间、套餐、客户端与网络环境，并能提供去除隐私信息后的订单或界面凭据。</p></article>
+        <article class="card rv"><h3>负面反馈同样收录</h3><p>连接问题、客服体验、订阅申请被拒的情况，只要能核实，会和正面反馈一起刊登。</p></article>
+      </div>
+      <div class="sec__more"><a class="btn btn--ghost" href="/feedback/">反馈收录标准与提交方式</a></div>
+    </div>
+  </section>
+
+  <!-- 14 Clash 原创文章中心 -->
+  <section class="sec sec--light jp" data-scene="5" aria-labelledby="h-articles">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Articles</p>
+        <h2 id="h-articles">Clash 原创文章中心</h2>
+        <p>首批 {posts.length} 篇，覆盖 Clash 基础、机场选购、灵动云订阅、客户端与各系统兼容性。</p>
+      </div>
+      <ul class="posts">
+        {
+          posts.slice(0, 6).map((p) => (
+            <li class="card post rv">
+              <span class="tag">{p.data.category}</span>
+              <h3><a href={`/articles/${p.id}/`}>{p.data.title}</a></h3>
+              <p>{p.data.description}</p>
+              <p class="post__meta"><time datetime={p.data.updated}>更新于 {p.data.updated}</time><span>约 {p.data.minutes} 分钟</span></p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="sec__more"><a class="btn btn--pri" href="/articles/">全部 {posts.length} 篇文章</a></div>
+    </div>
+  </section>
+
+  <!-- 15 灵动云平台公告 · 场景 6：品牌深紫渐变 -->
+  <section class="sec dk-top" data-scene="6" aria-labelledby="h-log">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Announcements</p>
+        <h2 id="h-log">灵动云平台公告与政策记录</h2>
+        <p>与账户相关的通知发布在灵动云用户中心。这里记录的是每次核对价格、订阅政策和客户端版本的时间与结果。</p>
+      </div>
+      <ol class="tl">
+        {LOG.map((l) => <li class="rv"><time datetime={l.date}>{l.date} · {l.type}</time><b>{l.title}</b><p>{l.text}</p></li>)}
+      </ol>
+      <div class="sec__more"><a class="btn btn--ghost" href="/announcements/">全部记录与资料来源</a></div>
+    </div>
+  </section>
+
+  <!-- 16 FAQ 常见问题 -->
+  <section class="sec" data-scene="6" aria-labelledby="h-faq">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">FAQ Knowledge Hub</p>
+        <h2 id="h-faq">FAQ 常见问题</h2>
+        <p>这里每个分类先列两条，完整的 {FAQ_COUNT} 个问题在常见问题页。</p>
+      </div>
+      <FaqHub groups={faqHome} id="faq-home" level="h3" />
+      <div class="sec__more"><a class="btn btn--pri" href="/faq/">查看全部 {FAQ_COUNT} 个问题</a></div>
+    </div>
+  </section>
+
+  <!-- 17 注册、官方服务与帮助中心 -->
+  <section class="sec" data-scene="6" aria-labelledby="h-help">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Register &amp; Support</p>
+        <h2 id="h-help">注册、官方服务与帮助中心</h2>
+        <p>注册、付款、订阅申请和售后都在灵动云服务平台的用户中心完成。本站是专题说明站，页面本身不处理订单与账号。</p>
+      </div>
+      <div class="grid g3">
+        <div class="card rv">
+          <h3>注册与选购</h3>
+          <p>通过下面的按钮前往灵动云服务平台注册账号、选择套餐。链接带有推广参数，价格不受影响。</p>
+          <Aff>前往灵动云注册</Aff>
+        </div>
+        {BRAND.support.map((s) => <div class="card rv"><h3>灵动云{s.channel}</h3><p>位置：{s.where}。</p><p>适合：{s.use}。</p></div>)}
+      </div>
+      <div class="sec__more">
+        <a class="btn btn--ghost" href="/articles/lingdongyun-clash-faq-after-sales/">售后服务指南</a>
+        <a class="btn btn--ghost" href="/about/">关于本站</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    var eco = document.getElementById('eco');
+    if (!eco) return;
+    eco.classList.add('js');
+    var tabs = eco.querySelectorAll('[data-os]');
+    function show(k) {
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.os === k)); });
+      eco.querySelectorAll('[data-os-panel]').forEach(function (p) { p.hidden = p.dataset.osPanel !== k; });
+    }
+    eco.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-os]');
+      if (b) show(b.dataset.os);
+    });
+    show('windows');
+  })();
+</script>

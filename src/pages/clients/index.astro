@@ -1,0 +1,105 @@
+---
+import Page from '@/layouts/Page.astro';
+import ClientCard from '@/components/ClientCard.astro';
+import { SITE, BRAND } from '@/data/site';
+import { CLIENTS, OS_LIST, OS_PICK, DISCONTINUED, DASHBOARD, clientByKey } from '@/data/clients';
+const path = '/clients/';
+const has = (key: string, os: string) => clientByKey(key).os.includes(os as never);
+---
+
+<Page
+  title={`Clash 客户端生态阵容：${CLIENTS.length} 个 Mihomo 系项目的来源与兼容性 | ${SITE.name}`}
+  description={`Clash 客户端生态阵容：Clash Verge Rev、FlClash、Clash Meta for Android、Clash Party、Clash Nyanpasu、ClashX Meta 与 Mihomo 内核的支持系统、官方项目来源、核对版本，以及与灵动云订阅的兼容情况。`}
+  {path}
+  h1="Clash 客户端生态阵容"
+  eyebrow="Device Ecosystem"
+  lead="下面列出的都是独立的第三方开源项目，不是灵动云或本站开发的，本站与它们没有合作或认证关系。每一项的来源和版本都对照各自的 GitHub 仓库核对过。"
+  crumbs={[{ href: path, label: '客户端' }]}
+  tone="dark"
+  wide
+  metaNote={`项目来源核对于 ${SITE.clientsCheckedAt}`}
+>
+  <h2>系统兼容矩阵</h2>
+  <div class="tbl">
+    <table>
+      <thead>
+        <tr><th scope="col">客户端</th>{OS_LIST.map((o) => <th scope="col">{o.label}</th>)}<th scope="col">与灵动云订阅</th></tr>
+      </thead>
+      <tbody>
+        {
+          CLIENTS.map((c) => (
+            <tr>
+              <th scope="row"><a href={`#${c.key}`}>{c.name}</a></th>
+              {OS_LIST.map((o) => <td>{has(c.key, o.key) ? <span class="tag tag--ok">支持</span> : <span aria-label="不支持">—</span>}</td>)}
+              <td>{c.compatLevel === 'cited' ? <span class="tag tag--ok">资料称可导入</span> : <span class="tag tag--ask">未测试</span>}</td>
+            </tr>
+          ))
+        }
+        <tr>
+          <th scope="row">灵动云官方客户端</th>
+          <td><span class="tag tag--ok">支持</span></td><td><span class="tag tag--ok">支持</span></td><td>—</td><td><span class="tag tag--ok">支持</span></td><td><span class="tag tag--ask">Nextin</span></td>
+          <td><span class="tag">不需要订阅链接</span></td>
+        </tr>
+      </tbody>
+      <caption>“资料称可导入”来自灵动云的公开资料；“未测试”表示资料里没有提到、本站也没有验证。本站没有对任何客户端做逐版本测试。</caption>
+    </table>
+  </div>
+
+  <h2>按系统选择</h2>
+  <div class="grid g2">
+    {
+      OS_LIST.map((o) => {
+        const p = OS_PICK[o.key];
+        return (
+          <div class="card">
+            <h3>{o.label}</h3>
+            {p.primary.length > 0 && <p><strong>首选：</strong>{p.primary.map((k) => clientByKey(k).name).join('、')}</p>}
+            {p.alt.length > 0 && <p><strong>备选：</strong>{p.alt.map((k) => clientByKey(k).name).join('、')}</p>}
+            <p class="note">{p.note}</p>
+            {o.key !== 'ios' && <p><a href={`/guides/${o.key}/`}>{o.label} 配置教程</a></p>}
+          </div>
+        );
+      })
+    }
+    <div class="card">
+      <h3>首选是怎么定的</h3>
+      <p class="note">两个条件同时满足：灵动云的公开资料提到这款客户端可以导入订阅，并且项目在核对时仍在发布新版本。这不是性能排名。</p>
+    </div>
+  </div>
+
+  <h2>客户端卡片</h2>
+  <div class="grid g2">
+    {CLIENTS.map((c) => <ClientCard c={c} />)}
+  </div>
+
+  <h2>灵动云官方客户端</h2>
+  <p>灵动云自己的客户端与上面这些开源项目无关。它支持 {BRAND.officialClient.platforms.join('、')}，在{BRAND.officialClient.source}获取，用账号登录后节点自动加载，所有套餐都能用，不需要订阅链接。{BRAND.officialClient.ios}。</p>
+
+  <h2>客户端与服务商不要混为一谈</h2>
+  <ul>
+    <li>客户端决定“怎么用”：界面、系统代理、TUN、规则管理。</li>
+    <li>服务商决定“用什么”：节点、线路、流量、订阅链接。</li>
+    <li>连接质量主要取决于服务商的线路和你的本地网络，换一款客户端通常不会让速度变快。</li>
+    <li>客户端项目不为任何服务商背书，服务商也不能代表客户端项目。</li>
+  </ul>
+
+  <h2>内核的网页面板</h2>
+  <p>{DASHBOARD.name} 是 {DASHBOARD.intro}它不是独立的客户端，随内核一起使用。来源：<a href={DASHBOARD.repo} rel="noopener nofollow" target="_blank">{DASHBOARD.repoLabel}</a>，核对时最新版本 {DASHBOARD.latest.tag}（{DASHBOARD.latest.date}）。</p>
+
+  <h2>已停止维护的项目</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">项目</th><th scope="col">状态</th><th scope="col">建议</th></tr></thead>
+      <tbody>{DISCONTINUED.map((d) => <tr><th scope="row">{d.name}</th><td>{d.status}</td><td>{d.advice}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>继续阅读</h2>
+  <ul>
+    <li><a href="/download/">各客户端的官方下载入口</a></li>
+    <li><a href="/clients/clash-verge-rev/">Clash Verge Rev 下载与配置指南</a></li>
+    <li><a href="/clients/clash-meta/">Clash Meta 系客户端</a></li>
+    <li><a href="/clients/mihomo/">Mihomo 内核</a></li>
+    <li><a href="/subscription/">使用这些客户端需要的订阅链接怎么申请</a></li>
+  </ul>
+</Page>

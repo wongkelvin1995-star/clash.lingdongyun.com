@@ -1,0 +1,86 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE, BRAND } from '@/data/site';
+import { LOG } from '@/data/log';
+import { CLIENTS } from '@/data/clients';
+const path = '/announcements/';
+---
+
+<Page
+  title={`灵动云政策与更新记录：价格、订阅条件与客户端版本核对 | ${SITE.name}`}
+  description="Clash灵动云的政策与更新记录：本站每次核对灵动云套餐价格、第三方订阅申请条件与 Clash 客户端版本的日期、结果和资料来源，以及当前生效的订阅政策摘要。与账户相关的通知以灵动云用户中心为准。"
+  {path}
+  h1="灵动云平台公告与政策更新记录"
+  eyebrow="Announcements"
+  lead="这里记录 Clash 专题站每次核对价格、订阅政策和客户端版本的时间、结果与来源。与你的账户相关的通知，发布在灵动云用户中心。"
+  crumbs={[{ href: path, label: '更新记录' }]}
+>
+  <div class="callout">
+    <strong>阅读说明</strong>：以下是按日期排列的核对记录。两次核对之间如果有调整，以灵动云结算页显示与客服答复为准；账户到期、订单等个人通知只在用户中心发布。
+  </div>
+
+  <h2>当前生效的政策摘要</h2>
+  <dl class="kv">
+    <dt>第三方订阅</dt><dd>{BRAND.thirdPartySub.rule}；{BRAND.thirdPartySub.confirm}</dd>
+    <dt>官方客户端</dt><dd>{BRAND.officialClient.platforms.join('、')}，所有套餐可用；{BRAND.officialClient.ios}</dd>
+    <dt>计费倍率</dt><dd>{BRAND.multiplier}</dd>
+    <dt>付款方式</dt><dd>{BRAND.payments.join('、')}；{BRAND.paymentNote}</dd>
+    <dt>试用</dt><dd>{BRAND.trial}</dd>
+    <dt>资料核对日期</dt><dd><time datetime={SITE.factsCheckedAt}>{SITE.factsCheckedAt}</time></dd>
+  </dl>
+
+  <h2>记录</h2>
+  <ol class="tl" style="padding-left:22px">
+    {
+      LOG.map((l) => (
+        <li>
+          <time datetime={l.date}>{l.date} · {l.type}</time>
+          <b>{l.title}</b>
+          <p>{l.text}</p>
+          <p class="note">资料来源：{l.source}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2>客户端版本核对表</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">项目</th><th scope="col">核对时最新版本</th><th scope="col">发布日期</th><th scope="col">来源</th></tr></thead>
+      <tbody>
+        {CLIENTS.map((c) => <tr><th scope="row">{c.name}</th><td>{c.latest.tag}</td><td><time datetime={c.latest.date}>{c.latest.date}</time></td><td><a href={c.releases} rel="noopener nofollow" target="_blank">{c.repoLabel}</a></td></tr>)}
+      </tbody>
+      <caption>核对于 {SITE.clientsCheckedAt}。这些项目更新频繁，最新版本以各自的发行页为准。</caption>
+    </table>
+  </div>
+
+  <h2>本站如何处理政策变动</h2>
+  <ul>
+    <li>核对到价格或订阅条件有变化时，先更新 <a href="/pricing/">套餐中心</a> 与 <a href="/subscription/">订阅申请条件</a>，再在这里追加一条记录，写明变动前后的内容。</li>
+    <li>旧记录不删除，方便对照。</li>
+    <li>两次核对之间发生的变动，本站可能来不及反映。下单前请以结算页显示的内容为准。</li>
+  </ul>
+
+  <h2>需要向客服确认的事项</h2>
+  <p>以下问题没有写进任何页面的结论里，需要由客服按具体订单或情况答复：</p>
+  <ul>
+    <li>使用优惠码后年付实付低于 ¥{BRAND.thirdPartySub.threshold} 的订单能否申请订阅链接。</li>
+    <li>两年付、三年付、不限时流量包与私人定制能否申请订阅链接。</li>
+    <li>退款的时限与比例。</li>
+    <li>灵动云节点使用的具体协议。</li>
+    <li>官方客户端支持的最低系统版本。</li>
+  </ul>
+  <p>有明确的统一说明后会在这里更新。在此之前，这些问题请直接询问灵动云客服。</p>
+
+  <Related
+    slot="side"
+    aff={false}
+    links={[
+      { href: '/subscription/', label: '订阅申请条件' },
+      { href: '/pricing/', label: '套餐与订阅资格中心' },
+      { href: '/clients/', label: '客户端生态阵容' },
+      { href: '/about/', label: '关于本站' },
+    ]}
+  />
+</Page>

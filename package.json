@@ -1,0 +1,26 @@
+{
+  "name": "clash-lingdongyungw-com",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clash灵动云：灵动云旗下 Clash 订阅服务专题官网，Astro 静态生成。",
+  "scripts": {
+    "dev": "astro dev",
+    "assets": "node scripts/brand-assets.mjs",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "audit": "node scripts/audit.mjs",
+    "audit:links": "node scripts/audit.mjs --external",
+    "verify": "astro check && astro build && node scripts/audit.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

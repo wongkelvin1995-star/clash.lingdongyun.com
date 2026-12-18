@@ -1,0 +1,116 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE, abs } from '@/data/site';
+import { clientByKey, osLabel } from '@/data/clients';
+const path = '/clients/clash-verge-rev/';
+const c = clientByKey('clash-verge-rev');
+const jsonld = [
+  {
+    '@type': 'SoftwareApplication',
+    name: c.name,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: c.os.map(osLabel).join(', '),
+    softwareVersion: c.latest.tag.replace(/^v/, ''),
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    url: c.repo,
+    downloadUrl: c.releases,
+    description: c.intro,
+    isAccessibleForFree: true,
+    mainEntityOfPage: abs(path),
+  },
+];
+---
+
+<Page
+  title={`Clash Verge Rev 下载与配置指南：来源、安装包与界面说明 | ${SITE.name}`}
+  description="Clash Verge Rev 配置指南：这款 Windows、macOS、Linux 桌面客户端的官方项目来源、各系统安装包、界面各页面的用途、系统代理与 TUN 模式设置，以及导入灵动云订阅前需要满足的条件。"
+  {path}
+  h1="Clash Verge Rev 下载与配置指南"
+  eyebrow="Client · Desktop"
+  lead="Clash Verge Rev 是桌面端使用最广的 mihomo 图形客户端之一。它是独立的开源项目，不是灵动云开发的。这一页说明它从哪里下载、装哪个包、界面上每一页是做什么的。"
+  crumbs={[
+    { href: '/clients/', label: '客户端' },
+    { href: path, label: 'Clash Verge Rev' },
+  ]}
+  metaNote={`项目信息核对于 ${SITE.clientsCheckedAt}`}
+  {jsonld}
+>
+  <h2>软件档案</h2>
+  <dl class="kv">
+    <dt>软件名称</dt><dd>{c.name}</dd>
+    <dt>类型</dt><dd>{c.kind}，内置 mihomo 内核</dd>
+    <dt>支持系统</dt><dd>{c.os.map(osLabel).join('、')}</dd>
+    <dt>不支持</dt><dd>Android、iOS（没有手机版本）</dd>
+    <dt>技术框架</dt><dd>{c.tech}</dd>
+    <dt>开源许可</dt><dd>{c.license}</dd>
+    <dt>官方项目来源</dt><dd><a href={c.repo} rel="noopener nofollow" target="_blank">{c.repoLabel}</a></dd>
+    <dt>项目文档</dt><dd><a href={c.homepage} rel="noopener nofollow" target="_blank">clashverge.dev</a></dd>
+    <dt>官方下载入口</dt><dd><a href={c.releases} rel="noopener nofollow" target="_blank">GitHub 发行页</a></dd>
+    <dt>核对时最新版本</dt><dd>{c.latest.tag}，发布于 {c.latest.date}</dd>
+  </dl>
+
+  <h2>选哪个安装包</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">你的设备</th><th scope="col">文件名里的关键字</th><th scope="col">说明</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Windows，Intel / AMD 处理器</th><td><code>x64-setup.exe</code></td><td>绝大多数 Windows 电脑选这个</td></tr>
+        <tr><th scope="row">Windows，ARM 处理器</th><td><code>arm64-setup.exe</code></td><td>部分新款轻薄本</td></tr>
+        <tr><th scope="row">Windows，系统缺少 WebView2</th><td><code>fixed_webview2</code></td><td>安装包自带 WebView2 运行时，体积更大</td></tr>
+        <tr><th scope="row">Mac，Apple 芯片</th><td><code>aarch64.dmg</code></td><td>M 系列芯片</td></tr>
+        <tr><th scope="row">Mac，Intel 芯片</th><td><code>x64.dmg</code></td><td>较早的 Intel Mac</td></tr>
+        <tr><th scope="row">Debian / Ubuntu 系</th><td><code>.deb</code></td><td>amd64、arm64、armhf</td></tr>
+        <tr><th scope="row">Fedora / openSUSE 系</th><td><code>.rpm</code></td><td>x86_64、aarch64、armhfp</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>发行页里以 <code>.sig</code> 结尾的是签名文件，<code>.app.tar.gz</code> 是应用内更新用的包，手动安装时不需要下载它们。各系统的最低版本要求以项目发行说明为准。</p>
+
+  <h2>界面各页面的用途</h2>
+  <p>不同版本的菜单名称可能略有出入，以你安装的版本为准。</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">页面</th><th scope="col">用来做什么</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">订阅</th><td>粘贴订阅链接并导入；查看每份订阅的已用流量与到期时间；设置自动更新间隔</td></tr>
+        <tr><th scope="row">代理</th><td>查看代理组，手动切换节点，对节点做延迟测试；切换规则 / 全局 / 直连模式</td></tr>
+        <tr><th scope="row">连接</th><td>查看当前有哪些连接、各自命中了哪条规则、走了哪个节点</td></tr>
+        <tr><th scope="row">规则</th><td>查看当前生效的规则列表</td></tr>
+        <tr><th scope="row">日志</th><td>查看内核输出，排查连接失败的原因</td></tr>
+        <tr><th scope="row">设置</th><td>系统代理开关、TUN（虚拟网卡）模式、开机自启、端口与内核相关选项</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>首次配置的顺序</h2>
+  <ol class="steps">
+    <li><strong>导入订阅</strong>在“订阅”页粘贴链接并导入，然后点选这份订阅使其生效。</li>
+    <li><strong>选节点</strong>到“代理”页，在代理组里选择一个节点，或者使用自动选择的分组。</li>
+    <li><strong>打开系统代理</strong>在“设置”页打开系统代理，浏览器即可通过内核访问网络。</li>
+    <li><strong>按需开启 TUN</strong>只有当某些程序不走系统代理时才需要，开启时会请求管理员权限或安装服务。</li>
+  </ol>
+  <p>带截图位置说明的分步教程按系统分开写：<a href="/guides/windows/">Windows</a>、<a href="/guides/macos/">macOS</a>、<a href="/guides/linux/">Linux</a>。</p>
+
+  <h2>与灵动云订阅的兼容情况</h2>
+  <p>{c.compat}</p>
+  <p>使用它之前需要先有一条灵动云的订阅链接。订阅链接不是每个套餐都自带的：年付且实付满 ¥200 的订单可以向灵动云客服申请，资格由客服确认，见 <a href="/subscription/">订阅申请条件</a>。灵动云节点使用的具体协议没有公开说明，建议保持客户端为较新版本。</p>
+
+  <h2>它不能做什么</h2>
+  <ul>
+    <li>它不提供节点，没有订阅就无法连接。</li>
+    <li>它没有 Android 和 iOS 版本。手机上的选择见 <a href="/clients/">客户端生态阵容</a>。</li>
+    <li>它不能让线路变快，连接质量取决于服务商的线路和你的本地网络。</li>
+  </ul>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/articles/clash-verge-rev-features/', label: '文章：功能及设备兼容性介绍' },
+      { href: '/guides/windows/', label: 'Windows 教程' },
+      { href: '/guides/macos/', label: 'macOS 教程' },
+      { href: '/guides/linux/', label: 'Linux 教程' },
+      { href: '/download/', label: '全部官方下载入口' },
+    ]}
+  />
+</Page>

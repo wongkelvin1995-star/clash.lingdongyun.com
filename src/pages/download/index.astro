@@ -1,0 +1,67 @@
+---
+import Page from '@/layouts/Page.astro';
+import { SITE, BRAND } from '@/data/site';
+import { CLIENTS, osLabel } from '@/data/clients';
+const path = '/download/';
+---
+
+<Page
+  title={`Clash 下载：各客户端官方发行页入口汇总 | ${SITE.name}`}
+  description="Clash 下载入口汇总：Clash Verge Rev、FlClash、Clash Meta for Android、Clash Party、Clash Nyanpasu、ClashX Meta 与 Mihomo 内核的官方 GitHub 发行页地址、安装包形式与来源核对方法。本站不存放任何安装包。"
+  {path}
+  h1="Clash 下载：客户端官方发行页入口"
+  eyebrow="Download"
+  lead="本站不存放、不分发任何安装包。下面每一行都指向该项目自己的 GitHub 发行页，这是这些开源客户端的正式发行渠道。"
+  crumbs={[{ href: path, label: '下载入口' }]}
+  wide
+  metaNote={`链接核对于 ${SITE.clientsCheckedAt}`}
+>
+  <h2>官方下载入口</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">客户端</th><th scope="col">支持系统</th><th scope="col">发行页提供的安装包</th><th scope="col">核对版本</th><th scope="col">官方下载入口</th></tr></thead>
+      <tbody>
+        {
+          CLIENTS.map((c) => (
+            <tr>
+              <th scope="row">{c.name}<small>{c.kind}</small></th>
+              <td>{c.os.map(osLabel).join('、')}</td>
+              <td>{c.packages.map((p) => <span style="display:block">{p}</span>)}</td>
+              <td class="nowrap">{c.latest.tag}<small>{c.latest.date}</small></td>
+              <td><a href={c.releases} rel="noopener nofollow" target="_blank">{c.repoLabel} 发行页</a>{c.homepage && <small><a href={c.homepage} rel="noopener nofollow" target="_blank">项目站点</a></small>}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+      <caption>版本号是核对当天的最新发行版，之后以各项目发行页为准。</caption>
+    </table>
+  </div>
+
+  <h2>灵动云官方客户端在哪里下载</h2>
+  <p>灵动云官方客户端（{BRAND.officialClient.platforms.join('、')}）只在{BRAND.officialClient.source}提供，需要先注册并登录。本站不提供它的下载，也没有它的安装包。{BRAND.officialClient.ios}。</p>
+
+  <h2>怎样确认下到的是正版</h2>
+  <ol class="steps">
+    <li><strong>看地址栏</strong>发行页的地址应当是 <code>github.com/组织名/仓库名/releases</code>，组织名和仓库名与上表一致。</li>
+    <li><strong>按系统和芯片选文件</strong>Windows 常见为 x64，较新的 ARM 笔记本选 arm64；Mac 区分 Intel（x64 / amd64）与 Apple 芯片（aarch64 / arm64）；Android 多数新机型为 arm64。</li>
+    <li><strong>有校验文件就校验</strong>FlClash 提供 SHA256SUMS，Clash Party 提供 .sha256，Clash Verge Rev 提供 .sig 签名文件。</li>
+    <li><strong>不用二次打包的版本</strong>“汉化版”“破解版”“去广告版”以及网盘、下载站里的安装包，来源都无法核实。</li>
+  </ol>
+
+  <h2>关于 iOS</h2>
+  <p>上表中的项目都没有 iOS 版本。Clash Verge Rev 不存在 iOS 版，应用商店里借用这些名字的应用不是这些项目发布的。灵动云的资料显示 iOS 使用 Nextin，获取方式需联系灵动云客服。</p>
+
+  <h2>已经停更的旧版本</h2>
+  <p>原版 Clash 与 Clash for Windows 已在 2023 年 11 月停止维护，原发行渠道已经不存在。现在网上能搜到的这两款软件的安装包都不是来自原项目，不建议下载。</p>
+
+  <h2>下载之后</h2>
+  <p>客户端装好只是第一步，还需要一条订阅链接才能连接。灵动云的订阅链接有申请条件，见 <a href="/subscription/">订阅申请条件</a>；安装与导入的步骤见各系统教程。</p>
+
+  <ul>
+    <li><a href="/guides/windows/">Windows 配置教程</a></li>
+    <li><a href="/guides/macos/">macOS 配置教程</a></li>
+    <li><a href="/guides/android/">Android 配置教程</a></li>
+    <li><a href="/guides/linux/">Linux 配置教程</a></li>
+    <li><a href="/clients/">客户端生态阵容与兼容矩阵</a></li>
+  </ul>
+</Page>

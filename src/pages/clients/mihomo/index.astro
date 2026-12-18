@@ -1,0 +1,100 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE } from '@/data/site';
+import { CLIENTS, DASHBOARD, clientByKey, osLabel } from '@/data/clients';
+const path = '/clients/mihomo/';
+const m = clientByKey('mihomo');
+const guis = CLIENTS.filter((c) => c.kind === '图形客户端');
+---
+
+<Page
+  title={`Mihomo 内核：来源、支持平台与兼容客户端一览 | ${SITE.name}`}
+  description="Mihomo 内核介绍：它与 Clash、Clash.Meta 的关系，官方项目仓库与文档地址，发行页提供的平台与架构，哪些图形客户端内置了它，以及什么情况下需要直接运行内核。"
+  {path}
+  h1="Mihomo 内核：来源、平台与兼容客户端"
+  eyebrow="Core · Mihomo"
+  lead="Mihomo 是今天 Clash 生态里实际在工作的内核。绝大多数人不会直接接触它，因为图形客户端已经把它内置了。这一页说明它是什么、从哪来、什么时候需要单独用它。"
+  crumbs={[
+    { href: '/clients/', label: '客户端' },
+    { href: path, label: 'Mihomo 内核' },
+  ]}
+  metaNote={`项目信息核对于 ${SITE.clientsCheckedAt}`}
+>
+  <h2>内核档案</h2>
+  <dl class="kv">
+    <dt>名称</dt><dd>mihomo，曾用名 Clash.Meta</dd>
+    <dt>类型</dt><dd>内核，命令行程序，没有图形界面</dd>
+    <dt>维护组织</dt><dd>MetaCubeX</dd>
+    <dt>实现语言</dt><dd>{m.tech}</dd>
+    <dt>官方项目来源</dt><dd><a href={m.repo} rel="noopener nofollow" target="_blank">{m.repoLabel}</a></dd>
+    <dt>项目文档</dt><dd><a href={m.homepage} rel="noopener nofollow" target="_blank">wiki.metacubex.one（虚空终端 Docs）</a></dd>
+    <dt>官方下载入口</dt><dd><a href={m.releases} rel="noopener nofollow" target="_blank">GitHub 发行页</a></dd>
+    <dt>核对时最新版本</dt><dd>{m.latest.tag}，发布于 {m.latest.date}</dd>
+  </dl>
+
+  <h2>内核负责什么</h2>
+  <ul>
+    <li>读取配置文件，解析其中的节点、代理组和规则。</li>
+    <li>在本机开一个端口接收流量，或者通过 TUN 虚拟网卡接管流量。</li>
+    <li>对每个请求按规则判断：直连、拒绝，还是交给某个节点转发。</li>
+    <li>按设定的间隔重新下载订阅和规则集。</li>
+    <li>提供一个外部控制接口，供图形客户端或网页面板读取状态、切换节点。</li>
+  </ul>
+  <p>图形客户端做的事情，本质上是替你生成配置、启动内核，再通过控制接口把状态显示出来。</p>
+
+  <h2>支持的平台与架构</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">平台</th><th scope="col">发行页提供的形式</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Linux</th><td>gz 压缩的二进制，以及 deb、rpm、pkg.tar.zst 软件包；架构覆盖 amd64、arm64、armv7、armv6、386、mips 系列、riscv64、loong64 等</td></tr>
+        <tr><th scope="row">Windows</th><td>zip 压缩的二进制，amd64、386、arm64</td></tr>
+        <tr><th scope="row">macOS</th><td>gz 压缩的二进制，文件名中标为 darwin，amd64 与 arm64</td></tr>
+        <tr><th scope="row">Android</th><td>命令行二进制，面向终端环境，不是 apk</td></tr>
+        <tr><th scope="row">FreeBSD</th><td>gz 压缩的二进制</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>amd64 的文件名里还有 v1、v2、v3 与 compatible 的区分，对应不同年代的处理器指令集。拿不准时选带 <code>compatible</code> 的版本，它在较老的处理器上也能运行。</p>
+
+  <h2>哪些客户端内置了它</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">客户端</th><th scope="col">支持系统</th><th scope="col">技术框架</th><th scope="col">项目来源</th></tr></thead>
+      <tbody>
+        {guis.map((c) => <tr><th scope="row">{c.name}</th><td>{c.os.map(osLabel).join('、')}</td><td>{c.tech}</td><td><a href={c.repo} rel="noopener nofollow" target="_blank">{c.repoLabel}</a></td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>其中 Clash Party 原名 Mihomo Party，仓库已更名为 clash-party，项目站点为 <a href="https://clashparty.org/" rel="noopener nofollow" target="_blank">clashparty.org</a>。各客户端的卡片见 <a href="/clients/">客户端生态阵容</a>。</p>
+
+  <h2>什么时候需要直接运行内核</h2>
+  <ul>
+    <li><strong>没有图形界面的设备</strong>：云服务器、家用小主机、软路由。</li>
+    <li><strong>需要常驻后台</strong>：用 systemd 之类的服务管理器开机自启。</li>
+    <li><strong>想让一台设备给整个局域网提供代理</strong>。</li>
+  </ul>
+  <p>普通的桌面和手机用户不需要这样做，装一款图形客户端即可。直接运行内核的思路见 <a href="/guides/linux/">Linux 教程</a>。</p>
+
+  <h2>配套的网页面板</h2>
+  <p>{DASHBOARD.name} 是 {DASHBOARD.intro}来源：<a href={DASHBOARD.repo} rel="noopener nofollow" target="_blank">{DASHBOARD.repoLabel}</a>，核对时最新版本 {DASHBOARD.latest.tag}（{DASHBOARD.latest.date}）。在没有图形界面的设备上，它相当于内核的操作界面。</p>
+
+  <h2>与原版 Clash 配置的兼容性</h2>
+  <p>mihomo 沿用了原版 Clash 的配置结构，<code>proxies</code>、<code>proxy-groups</code>、<code>rules</code> 这些字段的写法保持一致，并在此基础上增加了更多协议和功能。服务商给出的“Clash 订阅”，现在基本都是按 mihomo 能读取的格式提供的。</p>
+
+  <h2>与灵动云订阅的兼容情况</h2>
+  <p>{m.compat}</p>
+  <p>灵动云节点使用的具体协议没有公开说明。直接运行内核时，建议使用较新的版本，并且先确认已经取得订阅链接，条件见 <a href="/subscription/">订阅申请条件</a>。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/articles/clash-meta-and-mihomo/', label: '文章：Clash Meta 与 Mihomo 的关系' },
+      { href: '/clients/clash-meta/', label: 'Clash Meta 系客户端' },
+      { href: '/guides/linux/', label: 'Linux 教程' },
+      { href: '/clash/', label: 'Clash 知识百科' },
+      { href: '/download/', label: '全部官方下载入口' },
+    ]}
+  />
+</Page>

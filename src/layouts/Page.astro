@@ -1,0 +1,68 @@
+---
+// 内页通用布局：深色页头（场景 1）→ 正文（浅色=场景 5 / 深色玻璃=场景 4）→ 收尾 CTA（场景 6）。
+import Base, { type Crumb } from './Base.astro';
+import Cta from '@/components/Cta.astro';
+import { SITE } from '@/data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  h1: string;
+  eyebrow?: string;
+  lead?: string;
+  crumbs: Crumb[];
+  tone?: 'light' | 'dark';
+  /** 正文是否占满宽度（不留侧栏） */
+  wide?: boolean;
+  updated?: string;
+  published?: string;
+  ogType?: 'website' | 'article';
+  jsonld?: Record<string, unknown>[];
+  cta?: boolean;
+  noindex?: boolean;
+  /** 页头的补充说明（如资料核对日期） */
+  metaNote?: string;
+}
+const { title, description, path, h1, eyebrow, lead, crumbs, tone = 'light', wide = false, updated = SITE.updatedAt, published, ogType, jsonld, cta = true, noindex, metaNote } = Astro.props;
+const hasSide = Astro.slots.has('side') && !wide;
+---
+
+<Base {title} {description} {path} {crumbs} {ogType} {jsonld} {noindex} {published} {updated} scene={1}>
+  <section class:list={['phero', { 'phero--solid': tone === 'light' }]} data-scene="1">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          {crumbs.map((c, i) => (i === crumbs.length - 1 ? <li aria-current="page">{c.label}</li> : <li><a href={c.href}>{c.label}</a></li>))}
+        </ol>
+      </nav>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1>{h1}</h1>
+      {lead && <p class="phero__lead">{lead}</p>}
+      <p class="phero__meta">
+        <span class="tag">{SITE.identityLabel}</span>
+        <span>页面更新于 <time datetime={updated}>{updated}</time></span>
+        {metaNote && <span>{metaNote}</span>}
+      </p>
+    </div>
+  </section>
+
+  <section class:list={['sec', tone === 'light' ? 'sec--light flush-top' : 'sec--glassy']} data-scene={tone === 'light' ? 5 : 4} style={tone === 'dark' ? 'padding-top:0' : undefined}>
+    <div class="wrap">
+      <div class:list={['layout', { 'layout--full': !hasSide }]}>
+        <article class:list={['prose', { 'prose--wide': wide || !hasSide }]}>
+          <slot />
+        </article>
+        {hasSide && (
+          <aside class="side" aria-label="相关内容">
+            <slot name="side" />
+          </aside>
+        )}
+      </div>
+      <slot name="after" />
+    </div>
+  </section>
+
+  {cta && <Cta afterLight={tone === 'light'} />}
+</Base>

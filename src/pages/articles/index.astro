@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Page from '@/layouts/Page.astro';
+import { SITE, abs } from '@/data/site';
+
+const posts = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const cats = [...new Set(posts.map((p) => p.data.category))];
+const path = '/articles/';
+const jsonld = [
+  {
+    '@type': 'CollectionPage',
+    name: 'Clash 原创文章中心',
+    url: abs(path),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/articles/${p.id}/`), name: p.data.title })),
+    },
+  },
+];
+---
+
+<Page
+  title={`Clash 文章中心：Clash 教程、机场选购与客户端兼容性 | ${SITE.name}`}
+  description={`Clash灵动云原创文章中心，共 ${posts.length} 篇：Clash 是什么、Clash 机场推荐选购方法、灵动云 Clash 订阅申请条件、Clash Verge Rev 功能，以及 Windows、macOS、Android、Linux 客户端兼容性说明。`}
+  {path}
+  h1="Clash 原创文章中心"
+  eyebrow="Articles"
+  lead={`首批 ${posts.length} 篇，全部由本站撰写。知识页讲“是什么”，教程讲“怎么做”，这里的文章讲“怎么选、为什么、会遇到什么”。`}
+  crumbs={[{ href: path, label: '文章' }]}
+  wide
+  {jsonld}
+>
+  {
+    cats.map((c) => (
+      <>
+        <h2>{c}</h2>
+        <ul class="posts" style="padding:0">
+          {posts
+            .filter((p) => p.data.category === c)
+            .map((p) => (
+              <li class="card post">
+                <h3 style="margin:0"><a href={`/articles/${p.id}/`}>{p.data.title}</a></h3>
+                <p>{p.data.description}</p>
+                <p class="post__meta"><time datetime={p.data.updated}>更新于 {p.data.updated}</time><span>约 {p.data.minutes} 分钟</span></p>
+              </li>
+            ))}
+        </ul>
+      </>
+    ))
+  }
+</Page>

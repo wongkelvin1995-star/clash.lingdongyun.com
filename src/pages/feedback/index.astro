@@ -1,0 +1,82 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE, BRAND } from '@/data/site';
+const path = '/feedback/';
+---
+
+<Page
+  title={`用户反馈说明：收录标准、核实方式与当前状态 | ${SITE.name}`}
+  description="Clash灵动云的用户反馈说明：本站目前没有刊登任何用户评价及其原因、反馈的收录标准与核实方式、提交反馈时需要提供的信息，以及订单、订阅与退款类问题应当联系的灵动云客服渠道。"
+  {path}
+  h1="真实用户反馈资讯：收录标准与当前状态"
+  eyebrow="Feedback"
+  lead="这一页目前没有任何用户评价。下面说明原因，以及一条反馈要满足什么条件才会被刊登。"
+  crumbs={[{ href: path, label: '用户反馈' }]}
+>
+  <h2>当前状态</h2>
+  <div class="grid g3">
+    <div class="card"><p class="num">0<small>条</small></p><h3 style="margin-top:12px">已核实并刊登</h3></div>
+    <div class="card"><p class="num">0<small>条</small></p><h3 style="margin-top:12px">待核实</h3></div>
+    <div class="card"><h3>最近核对</h3><p><time datetime={SITE.updatedAt}>{SITE.updatedAt}</time></p></div>
+  </div>
+  <p>本站刚上线，还没有收到能够核实的反馈。本站不会用编写的好评、来源不明的截图或虚构的评分来填充这一页，也不会在结构化数据里写入任何评分。</p>
+
+  <h2>为什么不直接转载网上的评价</h2>
+  <ul>
+    <li>论坛和社交平台上的评价，本站无法确认发布者是否真的使用过。</li>
+    <li>同一家服务商，在不同地区、不同运营商、不同时段的体验差别很大，脱离这些条件的“好用”或“难用”没有参考意义。</li>
+    <li>本站是灵动云自己的站点，只挑正面评价转载会误导读者。</li>
+  </ul>
+
+  <h2>收录标准</h2>
+  <p>一条反馈同时满足以下条件，才会被刊登：</p>
+  <ol class="steps">
+    <li><strong>写明使用条件</strong>使用的时间段、套餐、客户端及版本、所在省份与运营商。</li>
+    <li><strong>能够核实</strong>提供隐去个人信息后的订单页或客户端界面截图，证明确实在使用。</li>
+    <li><strong>只陈述自己的经历</strong>不替他人转述，不做“全网最好”这类概括。</li>
+    <li><strong>同意公开</strong>刊登时隐去一切可以识别个人的信息。</li>
+  </ol>
+  <p>正面和负面的反馈按同一标准处理。连接问题、客服体验不佳、订阅申请被拒，只要能核实，都会刊登。</p>
+
+  <h2>刊登时会注明什么</h2>
+  <ul>
+    <li>反馈的日期与使用条件。</li>
+    <li>本站核实的方式和核实到的程度。</li>
+    <li>“这是单个用户在特定条件下的经历，不代表普遍情况”的说明。</li>
+  </ul>
+
+  <h2>提交反馈前请注意</h2>
+  <div class="callout">
+    <strong>不要提交这些内容</strong>：订阅链接、账号密码、完整的订单号、付款凭证上的个人信息。截图里出现的订阅地址和二维码请先打码。本站不需要这些信息，也不应该拿到它们。
+  </div>
+  <p>本站目前没有开放在线提交表单，以免在没有准备好核实流程的情况下收集个人信息。反馈渠道开放后会在 <a href="/announcements/">政策与更新记录</a> 里说明。</p>
+
+  <h2>这些问题请直接找灵动云客服</h2>
+  <p>本站是专题说明站，页面不连接订单与工单系统。以下事情请直接到灵动云用户中心办理：</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">问题</th><th scope="col">应当联系</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">购买咨询、订阅链接申请、简单故障</th><td>{BRAND.support[0].where}</td></tr>
+        <tr><th scope="row">需要核对订单的问题、退款申请</th><td>{BRAND.support[1].where}</td></tr>
+        <tr><th scope="row">订阅链接疑似泄露</th><td>灵动云客服，在线客服或工单均可</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>不同阶段该找哪个渠道、要准备哪些信息，见 <a href="/articles/lingdongyun-clash-faq-after-sales/">灵动云 Clash 订阅常见问题及售后服务指南</a>。</p>
+
+  <h2>发现本站内容有误</h2>
+  <p>价格、政策、客户端信息如果与实际情况不符，以灵动云结算页、灵动云客服答复和各项目的发行页为准。本站核实后会更正，并把更正记录在更新记录里。</p>
+
+  <Related
+    slot="side"
+    aff={false}
+    links={[
+      { href: '/about/', label: '关于本站' },
+      { href: '/announcements/', label: '政策与更新记录' },
+      { href: '/faq/#faq-support', label: 'FAQ：客服及售后' },
+      { href: '/privacy/', label: '隐私政策' },
+    ]}
+  />
+</Page>

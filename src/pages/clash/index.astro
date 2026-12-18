@@ -1,0 +1,98 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE } from '@/data/site';
+import { DISCONTINUED } from '@/data/clients';
+const path = '/clash/';
+---
+
+<Page
+  title={`Clash 知识百科：内核、配置文件、客户端与订阅速查 | ${SITE.name}`}
+  description="Clash 知识百科速查页：Clash 的定义、内核与图形客户端的分工、配置文件的基本结构、系统代理与 TUN 模式、客户端与服务商的区别，以及原版 Clash 停止维护后 mihomo 生态的现状。"
+  {path}
+  h1="Clash 知识百科：一页看懂内核、配置、客户端与订阅"
+  eyebrow="Clash Knowledge"
+  lead="Clash 不是一款单独的软件，也不是一种网络服务。它是一套由内核、配置文件、图形客户端和订阅组成的工具体系。这一页按条目列出每个概念，方便查阅。"
+  crumbs={[{ href: path, label: 'Clash 是什么' }]}
+>
+  <h2>一句话定义</h2>
+  <p>Clash 是一个按规则分流的代理内核：它读取一份配置文件，根据规则决定每个网络请求是直接连接，还是交给某个代理节点转发。人们日常说的“用 Clash”，是指在设备上运行这个内核，通常通过一个图形客户端来操作。</p>
+
+  <h2>四个组成部分</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">组成</th><th scope="col">它是什么</th><th scope="col">由谁提供</th><th scope="col">例子</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">内核</th><td>负责解析配置、匹配规则、转发流量的程序，没有界面</td><td>开源社区</td><td>mihomo</td></tr>
+        <tr><th scope="row">配置文件</th><td>一份 YAML 文本，描述节点、分组与规则</td><td>来自订阅，也可以手写</td><td>config.yaml</td></tr>
+        <tr><th scope="row">图形客户端</th><td>套在内核外面的界面，用来导入订阅、切换节点</td><td>开源社区</td><td>Clash Verge Rev、FlClash</td></tr>
+        <tr><th scope="row">订阅</th><td>一个链接，客户端定期下载它来更新配置</td><td>服务商</td><td>灵动云客服提供的专属链接</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>前三样是软件，免费、开源、谁都可以下载；第四样是服务，节点和流量都来自这里。把这两类东西分清楚，是理解后面所有内容的前提。</p>
+
+  <h2>客户端与服务商的区别</h2>
+  <ul>
+    <li><strong>客户端</strong>是工具。它不带节点，不卖流量，装好之后如果没有订阅，什么也连不上。Clash Verge Rev、FlClash、mihomo 都属于这一类，它们由各自的开源项目维护。</li>
+    <li><strong>服务商</strong>提供节点和订阅链接，俗称“机场”。灵动云属于这一类。服务商不开发这些开源客户端，客户端项目也不为任何服务商背书。</li>
+    <li>有的服务商另外提供自己的客户端。灵动云就是这样：它的默认用法是官方客户端，Clash 订阅是需要申请的可选方式，见 <a href="/subscription/">订阅服务与申请条件</a>。</li>
+  </ul>
+
+  <h2>配置文件的基本结构</h2>
+  <p>不需要会写配置也能使用 Clash，但认识几个顶层字段，有助于看懂客户端界面上的名词。</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">字段</th><th scope="col">作用</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>mixed-port</code></th><td>内核在本机监听的端口，浏览器等程序把流量发到这里</td></tr>
+        <tr><th scope="row"><code>mode</code></th><td>运行模式：<code>rule</code> 按规则分流，<code>global</code> 全部走代理，<code>direct</code> 全部直连</td></tr>
+        <tr><th scope="row"><code>proxies</code></th><td>节点列表，每个节点写着服务器地址和连接参数</td></tr>
+        <tr><th scope="row"><code>proxy-groups</code></th><td>代理组，把节点编成组；常见类型有手动选择、自动选延迟最低、故障转移</td></tr>
+        <tr><th scope="row"><code>rules</code></th><td>规则列表，从上到下匹配，决定某个域名或 IP 走哪个代理组</td></tr>
+        <tr><th scope="row"><code>dns</code> / <code>tun</code></th><td>域名解析方式与虚拟网卡模式的设置</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>订阅链接下载下来的内容，就是一份已经写好这些字段的配置。导入方法见 <a href="/guides/subscription/">订阅导入教程</a>。</p>
+
+  <h2>系统代理与 TUN 模式</h2>
+  <ul>
+    <li><strong>系统代理</strong>：客户端把系统的代理设置指向内核端口。遵循系统代理设置的程序会走代理，例如浏览器；不遵循的程序不受影响。</li>
+    <li><strong>TUN 模式</strong>：内核创建一张虚拟网卡，接管整机流量，覆盖面更广，需要管理员权限。</li>
+  </ul>
+  <p>日常浏览用系统代理就够了。只有当某个程序不走系统代理时，才需要开 TUN。</p>
+
+  <h2>Clash 与 VPN</h2>
+  <p>两者经常被放在一起说，但不是同一类东西。Clash 是运行在你设备上的工具，按规则分流；VPN 在日常用法里指连上后全部流量走加密隧道的服务。Clash 自己不提供线路。逐项对比见 <a href="/articles/clash-vs-vpn/">Clash 与 VPN 有什么区别</a>。</p>
+
+  <h2>原版 Clash 的现状</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">项目</th><th scope="col">状态（核对于 {SITE.clientsCheckedAt}）</th><th scope="col">现在怎么办</th></tr></thead>
+      <tbody>
+        {DISCONTINUED.map((d) => <tr><th scope="row">{d.name}</th><td>{d.status}</td><td>{d.advice}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>延续下来的是 mihomo 内核，它原名 Clash.Meta，配置格式与原版兼容并有扩展。两个名字的来历见 <a href="/articles/clash-meta-and-mihomo/">Clash Meta 与 Mihomo 的关系</a>，内核本身的介绍见 <a href="/clients/mihomo/">Mihomo 内核</a>。</p>
+
+  <h2>新手从哪里开始</h2>
+  <ol>
+    <li>先确认自己需不需要 Clash。使用灵动云的话，官方客户端对所有套餐开放，不需要订阅链接。</li>
+    <li>确实要用 Clash 系客户端，先看 <a href="/subscription/">订阅申请条件</a>，确认订单符合资格。</li>
+    <li>按设备在 <a href="/clients/">客户端生态阵容</a> 里选一款，从项目发行页下载。</li>
+    <li>照着对应系统的教程导入订阅。</li>
+  </ol>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/articles/what-is-clash/', label: '文章：Clash 是什么（长文）' },
+      { href: '/clients/', label: 'Clash 客户端生态阵容' },
+      { href: '/subscription/', label: 'Clash 机场订阅与申请条件' },
+      { href: '/airport-guide/', label: 'Clash 机场选购指南' },
+      { href: '/faq/', label: '常见问题' },
+    ]}
+  />
+</Page>

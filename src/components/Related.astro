@@ -1,0 +1,25 @@
+---
+// 内页侧栏：相关内容 + 注册入口。
+import Aff from './Aff.astro';
+interface Props {
+  links: { href: string; label: string }[];
+  aff?: boolean;
+}
+const { links, aff = true } = Astro.props;
+---
+
+<div class="card">
+  <h2>相关内容</h2>
+  <ul>
+    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+  </ul>
+</div>
+{
+  aff && (
+    <div class="card">
+      <h2>前往灵动云</h2>
+      <p style="font-size:.88rem;color:var(--muted)">注册与选购在灵动云服务平台完成。</p>
+      <Aff class="btn btn--pri btn--sm">前往注册</Aff>
+    </div>
+  )
+}

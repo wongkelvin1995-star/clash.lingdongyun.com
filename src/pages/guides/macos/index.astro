@@ -1,0 +1,89 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import GuideNote from '@/components/GuideNote.astro';
+import { SITE } from '@/data/site';
+import { clientByKey } from '@/data/clients';
+const path = '/guides/macos/';
+const c = clientByKey('clash-verge-rev');
+const jsonld = [
+  {
+    '@type': 'HowTo',
+    name: 'macOS 上安装 Clash Verge Rev 并导入订阅',
+    step: ['确认芯片类型', '下载对应的 dmg', '安装并处理首次打开提示', '导入订阅链接', '选择节点并打开系统代理', '验证连接'].map((name, i) => ({ '@type': 'HowToStep', position: i + 1, name })),
+  },
+];
+---
+
+<Page
+  title={`macOS Clash 配置教程：Intel 与 Apple 芯片安装及订阅导入 | ${SITE.name}`}
+  description="macOS Clash 配置教程：确认 Mac 的芯片类型、下载对应的 Clash Verge Rev dmg、处理首次打开时的安全提示、导入灵动云订阅链接并开启系统代理的分步说明，附 ClashX Meta 等备选客户端。"
+  {path}
+  h1="macOS Clash 配置教程：安装 Clash Verge Rev 并导入订阅"
+  eyebrow="Guide · macOS"
+  lead="Mac 上最容易出错的是下错芯片版本和被系统安全提示挡住。这两处讲清楚，其余和其他系统一样。"
+  crumbs={[
+    { href: '/guides/subscription/', label: '教程' },
+    { href: path, label: 'macOS' },
+  ]}
+  {jsonld}
+>
+  <GuideNote />
+
+  <h2>分步操作</h2>
+  <ol class="steps">
+    <li>
+      <strong>确认芯片类型</strong>
+      点屏幕左上角的苹果菜单，打开“关于本机”。“芯片”一栏写 Apple M 系列的是 Apple 芯片，写 Intel 的是 Intel 芯片。
+    </li>
+    <li>
+      <strong>下载对应的 dmg</strong>
+      打开 <a href={c.releases} rel="noopener nofollow" target="_blank">Clash Verge Rev 发行页</a>。Apple 芯片下载文件名带 <code>aarch64.dmg</code> 的文件，Intel 芯片下载带 <code>x64.dmg</code> 的文件。
+    </li>
+    <li>
+      <strong>安装并打开</strong>
+      打开 dmg，把应用拖进“应用程序”文件夹。首次打开如果提示无法验证开发者，到“系统设置 › 隐私与安全性”里，在页面下方选择仍要打开。只对确认来自项目发行页的安装包这样做。
+    </li>
+    <li>
+      <strong>导入订阅</strong>
+      在“订阅”页粘贴订阅链接并导入，点选新出现的订阅卡片使其生效。
+    </li>
+    <li>
+      <strong>选节点，开系统代理</strong>
+      在“代理”页选择节点，然后到“设置”页打开“系统代理”。
+    </li>
+    <li>
+      <strong>验证</strong>
+      用 Safari 或其他浏览器访问需要代理的网站，并在客户端的“连接”页确认请求走了所选节点。
+    </li>
+  </ol>
+
+  <h2>TUN 模式与权限</h2>
+  <p>开启 TUN 模式时，macOS 会要求输入管理员密码，用来安装后台辅助组件或添加网络配置。这是接管整机流量所必需的。如果只用浏览器，保持系统代理即可，不需要开启。</p>
+
+  <h2>终端里的程序不走代理</h2>
+  <p>macOS 的终端程序通常不读取系统代理设置。两种做法：在终端里临时设置代理环境变量，端口以客户端“设置”页显示的为准；或者开启 TUN 模式。</p>
+  <pre><code>export https_proxy=http://127.0.0.1:端口 http_proxy=http://127.0.0.1:端口</code></pre>
+
+  <h2>和灵动云官方客户端一起用时</h2>
+  <p>灵动云有 macOS 官方客户端。它和 Clash 系客户端都可能修改系统代理或建立虚拟网卡，同时运行会互相覆盖。用哪个就只开哪个，切换前先完全退出另一个。</p>
+
+  <h2>备选客户端</h2>
+  <ul>
+    <li><strong>ClashX Meta</strong>：常驻菜单栏的轻量客户端，发行包为 zip。介绍见 <a href="/clients/clash-meta/">Clash Meta 系客户端</a>。</li>
+    <li><strong>FlClash</strong>：与 Android 版界面一致，提供 Intel 与 Apple 芯片的 dmg。</li>
+    <li><strong>Clash Party、Clash Nyanpasu</strong>：另外两款桌面客户端。</li>
+  </ul>
+  <p>怎么在它们之间选，见 <a href="/articles/macos-clash-client-install-notes/">macOS Clash 客户端选购与安装注意事项</a>。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/guides/subscription/', label: '订阅导入与安全' },
+      { href: '/clients/clash-verge-rev/', label: 'Clash Verge Rev 配置指南' },
+      { href: '/articles/macos-clash-client-install-notes/', label: '文章：macOS 安装注意事项' },
+      { href: '/download/', label: '官方下载入口' },
+      { href: '/faq/#faq-clients', label: 'FAQ：客户端兼容性' },
+    ]}
+  />
+</Page>

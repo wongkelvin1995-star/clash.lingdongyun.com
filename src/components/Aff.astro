@@ -1,0 +1,13 @@
+---
+// 注册 / 前往服务平台的统一出口：链接与 rel 只从配置读取，保证推广参数完整。
+import { AFF_URL, AFF_REL } from '@/data/site';
+interface Props {
+  class?: string;
+  /** 是否显示“推广”小标 */
+  badge?: boolean;
+}
+// 官网定位下按钮不再带“推广”小标；链接里的推广参数与 rel 不变，说明写在页脚与“关于本站”。
+const { class: cls = 'btn btn--pri', badge = false } = Astro.props;
+---
+
+<a href={AFF_URL} rel={AFF_REL} target="_blank" class={cls} data-aff><slot />{badge && <em>推广</em>}</a>

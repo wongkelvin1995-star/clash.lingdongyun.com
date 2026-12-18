@@ -1,0 +1,118 @@
+---
+// 交互式套餐中心：周期切换、流量筛选、价格筛选、月均折算、第三方订阅申请状态。
+// 四个周期的价格全部预渲染在 HTML 里，脚本只负责切换显示与筛选；没有脚本时默认显示年付。
+import Aff from './Aff.astro';
+import { CYCLES, PERIODIC_PLANS, payOnce, perMonth, perGB, eligibility, yuan, SUB_THRESHOLD } from '@/data/plans';
+interface Props {
+  /** 首页用紧凑版：不显示规格列表 */
+  compact?: boolean;
+  id?: string;
+}
+const { compact = false, id = 'pc' } = Astro.props;
+const tagCls = { yes: 'tag tag--ok', no: 'tag tag--no', ask: 'tag tag--ask' } as const;
+---
+
+<div class="pc" id={id} data-cycle="m12">
+  <form class="pc__bar" aria-label="套餐筛选" onsubmit="return false">
+    <fieldset class="pc__grp">
+      <legend>付款周期</legend>
+      <div class="pc__seg">
+        {CYCLES.map((c) => <button type="button" class="chip" data-set-cycle={c.key} aria-pressed={c.key === 'm12' ? 'true' : 'false'}>{c.label}<span class="sr">，{c.discountLabel}</span></button>)}
+      </div>
+    </fieldset>
+    <fieldset class="pc__grp">
+      <legend>每月流量</legend>
+      <div class="pc__seg">
+        <button type="button" class="chip" data-set-traffic="0" aria-pressed="true">全部</button>
+        <button type="button" class="chip" data-set-traffic="300" aria-pressed="false">300 GB 起</button>
+        <button type="button" class="chip" data-set-traffic="700" aria-pressed="false">700 GB 起</button>
+      </div>
+    </fieldset>
+    <fieldset class="pc__grp">
+      <legend>折合每月预算</legend>
+      <div class="pc__seg">
+        <button type="button" class="chip" data-set-price="0" aria-pressed="true">不限</button>
+        <button type="button" class="chip" data-set-price="50" aria-pressed="false">¥50 以内</button>
+        <button type="button" class="chip" data-set-price="100" aria-pressed="false">¥100 以内</button>
+      </div>
+    </fieldset>
+    <label class="pc__chk"><input type="checkbox" data-only-sub /> 只看当前周期可申请 Clash 订阅的套餐</label>
+  </form>
+
+  <div class="pc__grid">
+    {
+      PERIODIC_PLANS.map((p) => (
+        <article class="card plan" data-plan={p.key} data-traffic={p.trafficGB}>
+          <h3>
+            {p.name}
+            <small>{p.trafficGB} GB / 月</small>
+          </h3>
+          <p class="plan__fit">{p.fit}</p>
+          {CYCLES.map((c) => {
+            const e = eligibility(p, c);
+            return (
+              <div class="plan__price" data-c={c.key} data-pm={perMonth(p, c)} data-sub={e.state}>
+                <div class="plan__pay">
+                  {yuan(payOnce(p, c))}
+                  <small>{c.months === 1 ? '按月付款' : `一次付 ${c.months} 个月 · ${c.discountLabel}`}</small>
+                </div>
+                <div class="plan__sub">
+                  折合 <b>{yuan(perMonth(p, c))}/月</b> · 约 <b>{yuan(perGB(p, c))}/GB</b>
+                </div>
+                <span class={tagCls[e.state]}>Clash 订阅：{e.text}</span>
+              </div>
+            );
+          })}
+          {!compact && (
+            <ul class="plan__spec">
+              <li>线路：{p.line}</li>
+              <li>倍率：{p.multiplier}</li>
+              <li>设备：{p.devices}</li>
+              <li>官方客户端：所有周期可用</li>
+            </ul>
+          )}
+          <Aff class="btn btn--ghost btn--sm">前往服务平台选购</Aff>
+        </article>
+      ))
+    }
+  </div>
+  <p class="pc__empty" hidden>当前条件下没有符合的周期套餐。放宽预算，或把周期切到“年付”再看。</p>
+  <p class="note" style="margin-top:16px">
+    价格核对于 2026-12-09，实付以灵动云结算页为准。折合每月与每 GB 的数字只用于比较，不能按此单独购买。“Clash 订阅”一栏依据的是“年付且该订单实付满 ¥{SUB_THRESHOLD}”这一条已核对的规则，最终资格由灵动云客服确认。
+  </p>
+</div>
+
+<script is:inline define:vars={{ id }}>
+  (function () {
+    var root = document.getElementById(id);
+    if (!root) return;
+    var st = { cycle: 'm12', traffic: 0, price: 0, onlySub: false };
+    var plans = root.querySelectorAll('.plan');
+    var empty = root.querySelector('.pc__empty');
+    function press(sel, attr, val) {
+      root.querySelectorAll(sel).forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(val)));
+      });
+    }
+    function apply() {
+      root.dataset.cycle = st.cycle;
+      var shown = 0;
+      plans.forEach(function (p) {
+        var cur = p.querySelector('.plan__price[data-c="' + st.cycle + '"]');
+        var ok = Number(p.dataset.traffic) >= st.traffic && (!st.price || Number(cur.dataset.pm) <= st.price) && (!st.onlySub || cur.dataset.sub === 'yes');
+        p.hidden = !ok;
+        if (ok) shown++;
+      });
+      empty.hidden = shown > 0;
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button.chip');
+      if (!b) return;
+      if (b.dataset.setCycle) { st.cycle = b.dataset.setCycle; press('[data-set-cycle]', 'data-set-cycle', st.cycle); }
+      if (b.dataset.setTraffic) { st.traffic = Number(b.dataset.setTraffic); press('[data-set-traffic]', 'data-set-traffic', st.traffic); }
+      if (b.dataset.setPrice) { st.price = Number(b.dataset.setPrice); press('[data-set-price]', 'data-set-price', st.price); }
+      apply();
+    });
+    root.querySelector('[data-only-sub]').addEventListener('change', function (e) { st.onlySub = e.target.checked; apply(); });
+  })();
+</script>

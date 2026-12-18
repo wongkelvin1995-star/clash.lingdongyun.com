@@ -1,0 +1,92 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE, BRAND } from '@/data/site';
+import { PERIODIC_PLANS, CYCLES, perGB, yuan } from '@/data/plans';
+const path = '/airport-guide/';
+const m1 = CYCLES[0];
+const m12 = CYCLES[3];
+---
+
+<Page
+  title={`Clash 机场选购指南：十项核对清单与灵动云对照 | ${SITE.name}`}
+  description="Clash 机场选购指南：机场是什么、和 Clash 客户端的关系，以及选择服务商时可以逐项核对的十个方面——计价方式、每 GB 单价、流量规则、倍率、线路、设备数、订阅条件、付款、退款与成立时间，并附灵动云的对照。"
+  {path}
+  h1="Clash 机场选购指南：十项核对清单"
+  eyebrow="Airport Guide"
+  lead="本站不做机场排名，也不点评其他品牌。这一页给出一份对任何服务商都适用的核对清单，并把灵动云按同一份清单填了一遍，包括它的限制。"
+  crumbs={[{ href: path, label: '机场选购指南' }]}
+>
+  <h2>Clash 机场是什么</h2>
+  <p>“机场”是对提供代理节点和订阅链接的服务商的俗称。能够给出 Clash 配置格式订阅的服务商，通常被称为 Clash 机场。它卖的是节点使用权和流量额度；Clash 系客户端是另一回事，是用来读取订阅的开源软件。两者的分工见 <a href="/clash/">Clash 知识百科</a>。</p>
+
+  <h2>为什么不做排名</h2>
+  <p>本站是灵动云自己的专题站，由一家服务商来排“谁第一”没有公信力。另外，要比较线路质量，需要在同一时间、同一网络下对多家服务商做可复核的测试，本站没有做过这样的测试。能给你的是一套方法。</p>
+
+  <h2>十项核对清单</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">#</th><th scope="col">核对项</th><th scope="col">要问的问题</th><th scope="col">灵动云（核对于 {SITE.factsCheckedAt}）</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><th scope="row">计价方式</th><td>按周期给流量，还是一次性流量包</td><td>两种都有：四档周期套餐，三档不限时流量包</td></tr>
+        <tr><td>2</td><th scope="row">每 GB 单价</th><td>实付除以流量是多少</td><td>月付约 {yuan(perGB(PERIODIC_PLANS[0], m1))}–{yuan(perGB(PERIODIC_PLANS[3], m1))}/GB；年付约 {yuan(perGB(PERIODIC_PLANS[0], m12))}–{yuan(perGB(PERIODIC_PLANS[3], m12))}/GB</td></tr>
+        <tr><td>3</td><th scope="row">流量规则</th><td>是否每月重置，用不完是否作废</td><td>周期套餐每月重置，不结转</td></tr>
+        <tr><td>4</td><th scope="row">节点倍率</th><td>有没有高倍率节点</td><td>{BRAND.multiplier}</td></tr>
+        <tr><td>5</td><th scope="row">线路类型</th><td>专线还是普通线路</td><td>{BRAND.lines.periodic}；穿云为 {BRAND.lines.chuanyun}</td></tr>
+        <tr><td>6</td><th scope="row">设备数</th><td>限制几台设备同时在线</td><td>不限同时在线台数</td></tr>
+        <tr><td>7</td><th scope="row">Clash 订阅条件</th><td>是否提供 Clash 格式订阅，有没有门槛</td><td>有门槛：年付且实付满 ¥{BRAND.thirdPartySub.threshold}，客服确认</td></tr>
+        <tr><td>8</td><th scope="row">付款方式</th><td>支持哪些渠道</td><td>{BRAND.payments.join('、')}；{BRAND.paymentNote}</td></tr>
+        <tr><td>9</td><th scope="row">试用与退款</th><td>能否先试，不满意能否退</td><td>{BRAND.trial}；退款以客服答复为准</td></tr>
+        <tr><td>10</td><th scope="row">成立时间</th><td>运营了多久，预付多久合适</td><td>{BRAND.founded}成立</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>逐项说明</h2>
+  <h3>先算单价，再看总价</h3>
+  <p>套餐页最显眼的数字往往是“每月多少钱”，但不同档位的流量差几倍甚至十几倍，直接比月价没有意义。用实付金额除以流量，得到每 GB 的价格，才能放在一起比较。同时要估一下自己的用量：流量用不到一半，再低的单价也是浪费。</p>
+
+  <h3>流量规则和倍率决定“实际能用多少”</h3>
+  <p>标称 100 GB，不代表能用掉 100 GB 的内容。按月重置的套餐，月底没用完的部分直接作废；带倍率的节点，用 1 GB 可能扣 2 GB。看到流量数字时，要把这两条规则一起看。相关概念见 <a href="/nodes/">节点、延迟与流量</a>。</p>
+
+  <h3>确认 Clash 订阅的条件</h3>
+  <p>如果你打算使用 Clash 系客户端，这一项要在付款前确认。有的服务商所有套餐都带订阅链接，有的像灵动云一样设有门槛。不确认就下单，可能出现“买了套餐却用不了想用的客户端”的情况。灵动云的规则见 <a href="/subscription/">订阅申请条件</a>。</p>
+
+  <h3>预付周期与成立时间一起看</h3>
+  <p>周期越长折扣越多，但预付的钱对应的是未来的服务。一家成立时间不长的服务商，长周期预付的不确定性更大。稳妥的做法是先月付，在晚高峰实际用几天，再决定是否转年付。月付与年付的差额计算见 <a href="/articles/clash-airport-plan-monthly-vs-yearly/">套餐怎么选</a>。</p>
+
+  <h3>试用和退款决定试错成本</h3>
+  <p>没有免费试用的服务商，最低的试错成本就是买一个月最便宜的套餐。退款规则没有公开写明时，不要假设“不满意可以退”，先问清楚。</p>
+
+  <h2>灵动云适合与不适合的情况</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>可以考虑</h3>
+      <ul class="list">
+        <li>接受使用官方客户端，或者本来就打算年付满 ¥{BRAND.thirdPartySub.threshold}。</li>
+        <li>希望所有节点都是 1 倍计费，不想计算倍率。</li>
+        <li>多台设备同时使用。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>需要慎重</h3>
+      <ul class="list">
+        <li>只想月付，又必须使用 Clash 系客户端。</li>
+        <li>使用 Linux，且不打算年付。</li>
+        <li>希望先免费试用再决定。</li>
+        <li>看重服务商的运营年限。</li>
+      </ul>
+    </div>
+  </div>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/articles/clash-airport-buying-guide/', label: '文章：2027 选购方法与算例' },
+      { href: '/pricing/', label: '套餐与订阅资格中心' },
+      { href: '/subscription/', label: 'Clash 订阅申请条件' },
+      { href: '/nodes/', label: '节点、延迟与流量' },
+      { href: '/faq/#faq-airport', label: 'FAQ：机场选购' },
+    ]}
+  />
+</Page>

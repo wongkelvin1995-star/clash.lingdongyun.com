@@ -1,0 +1,90 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import GuideNote from '@/components/GuideNote.astro';
+import { SITE, BRAND } from '@/data/site';
+import { clientByKey } from '@/data/clients';
+const path = '/guides/android/';
+const fl = clientByKey('flclash');
+const cmfa = clientByKey('cmfa');
+const jsonld = [
+  {
+    '@type': 'HowTo',
+    name: 'Android 上安装 FlClash 并导入订阅',
+    step: ['从项目发行页下载 apk', '允许安装并完成安装', '添加订阅链接', '选择节点', '启动并同意建立 VPN 连接', '验证连接'].map((name, i) => ({ '@type': 'HowToStep', position: i + 1, name })),
+  },
+];
+---
+
+<Page
+  title={`Android Clash 配置教程：FlClash 安装、订阅导入与后台保活 | ${SITE.name}`}
+  description="Android Clash 配置教程：从官方发行页下载 FlClash 的 apk、按手机架构选择安装包、导入灵动云订阅链接、同意 VPN 连接请求、设置后台保活与分应用代理的分步说明，附 Clash Meta for Android 的操作差异。"
+  {path}
+  h1="Android Clash 配置教程：FlClash 安装与订阅导入"
+  eyebrow="Guide · Android"
+  lead="Android 上以 FlClash 为例，另附 Clash Meta for Android 的操作差异。两款的安装包都只从各自的 GitHub 发行页获取。"
+  crumbs={[
+    { href: '/guides/subscription/', label: '教程' },
+    { href: path, label: 'Android' },
+  ]}
+  {jsonld}
+>
+  <GuideNote />
+
+  <h2>先考虑官方客户端</h2>
+  <p>灵动云有 Android 官方客户端，在{BRAND.officialClient.source}获取，所有套餐都能用，不需要订阅链接。如果只是想在手机上使用灵动云，它是最省事的方式。确定要用 Clash 系客户端，再往下看。</p>
+
+  <h2>分步操作（FlClash）</h2>
+  <ol class="steps">
+    <li>
+      <strong>下载 apk</strong>
+      用手机浏览器打开 <a href={fl.releases} rel="noopener nofollow" target="_blank">FlClash 发行页</a>。近几年的手机选文件名带 <code>android-arm64</code> 的 apk；较老的 32 位设备选 <code>android-armv7</code>。
+    </li>
+    <li>
+      <strong>安装</strong>
+      点开下载好的 apk。系统会提示需要允许浏览器“安装未知应用”，按提示授权后继续安装。
+    </li>
+    <li>
+      <strong>添加订阅</strong>
+      打开 FlClash，进入“配置”页，点添加，选择通过 URL 添加，粘贴订阅链接并提交。添加成功后选中这份配置。
+    </li>
+    <li>
+      <strong>选择节点</strong>
+      进入“代理”页，在代理组里选一个节点。
+    </li>
+    <li>
+      <strong>启动</strong>
+      回到首页点启动按钮。第一次启动时系统会弹出“连接请求”，询问是否允许建立 VPN 连接，选择允许。这是 Android 上所有代理类应用接管流量的统一方式。
+    </li>
+    <li>
+      <strong>验证</strong>
+      状态栏出现 VPN 标志后，用浏览器访问需要代理的网站确认。
+    </li>
+  </ol>
+
+  <h2>后台保活</h2>
+  <p>许多定制系统会在锁屏后清理后台应用，表现为用着用着断开。在系统设置里为客户端做三件事：把电池优化设为“不限制”，允许自启动，在最近任务里锁定它。各品牌手机的菜单名称不同，可以在系统设置里搜索“电池优化”和“自启动”。</p>
+
+  <h2>分应用代理</h2>
+  <p>FlClash 和 Clash Meta for Android 都可以指定哪些应用走代理、哪些不走，设置项的名称以所用版本为准。把不需要代理的应用排除在外，可以节省流量，也能避免部分应用因检测到 VPN 而工作异常。</p>
+
+  <h2>Clash Meta for Android 的差异</h2>
+  <p>发行页：<a href={cmfa.releases} rel="noopener nofollow" target="_blank">{cmfa.repoLabel}</a>。安装包按 <code>arm64-v8a</code>、<code>armeabi-v7a</code> 等架构区分，不确定时选 <code>universal</code>。操作顺序相同：在“配置”里新建一个 URL 类型的配置并粘贴链接，保存后选中它，回到主界面点击启动。灵动云的公开资料里没有提到这款客户端，本站也没有测试，以实际结果为准。</p>
+
+  <h2>电视盒与平板</h2>
+  <p>平板与手机的操作一致。电视盒多为 32 位或较老的系统，先确认架构再选 apk；用遥控器操作界面不方便时，可以临时接鼠标完成导入。</p>
+
+  <h2>同一时间只开一个</h2>
+  <p>Android 同一时间只允许一个 VPN 连接生效。不要把 Clash 系客户端和灵动云官方客户端或其他代理应用同时打开，后启动的会把先启动的顶掉。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/guides/subscription/', label: '订阅导入与安全' },
+      { href: '/clients/clash-meta/', label: 'Clash Meta 系客户端' },
+      { href: '/articles/android-clash-client-sources/', label: '文章：Android 客户端来源核对' },
+      { href: '/download/', label: '官方下载入口' },
+      { href: '/faq/#faq-clients', label: 'FAQ：客户端兼容性' },
+    ]}
+  />
+</Page>

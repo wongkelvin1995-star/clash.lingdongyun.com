@@ -1,0 +1,34 @@
+---
+// 客户端卡片：软件名称、支持设备、支持系统、简介、官方项目来源、兼容性说明、使用指南入口、官方下载入口。
+import { type Client, osLabel } from '@/data/clients';
+interface Props {
+  c: Client;
+  level?: 'h2' | 'h3';
+}
+const { c, level = 'h3' } = Astro.props;
+const H = level;
+---
+
+<article class="card" id={c.key} data-os={c.os.join(' ')}>
+  <p class="stack__n">{c.kind} · {c.tech}</p>
+  <H style="font-size:1.3rem;margin:6px 0 8px">{c.name}</H>
+  <p>{c.intro}</p>
+  <dl class="kv" style="margin:14px 0">
+    <dt>支持系统</dt>
+    <dd>{c.os.map(osLabel).join('、')}</dd>
+    <dt>支持设备</dt>
+    <dd>{c.devices}</dd>
+    <dt>官方项目来源</dt>
+    <dd><a href={c.repo} rel="noopener nofollow" target="_blank">{c.repoLabel}</a>{c.license && `（${c.license}）`}</dd>
+    <dt>核对时最新版本</dt>
+    <dd>{c.latest.tag}，发布于 {c.latest.date}</dd>
+    <dt>兼容性说明</dt>
+    <dd>{c.compat}</dd>
+  </dl>
+  {c.note && <p class="note">{c.note}</p>}
+  <div class="stack__links">
+    {c.detail && <a class="btn btn--ghost btn--sm" href={c.detail}>软件介绍</a>}
+    {c.guides.map((g) => <a class="btn btn--ghost btn--sm" href={g.href}>{g.label}</a>)}
+    <a class="btn btn--ghost btn--sm" href={c.releases} rel="noopener nofollow" target="_blank">官方下载入口</a>
+  </div>
+</article>

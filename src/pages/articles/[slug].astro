@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from 'astro:content';
+import Page from '@/layouts/Page.astro';
+import Aff from '@/components/Aff.astro';
+import { SITE, LEGAL_NOTE, abs } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('articles');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const path = `/articles/${post.id}/`;
+const all = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const idx = all.findIndex((p) => p.id === post.id);
+const prev = all[idx - 1];
+const next = all[idx + 1];
+
+const jsonld = [
+  {
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    inLanguage: 'zh-CN',
+    datePublished: d.published,
+    dateModified: d.updated,
+    mainEntityOfPage: abs(path),
+    image: abs(SITE.ogImage),
+    articleSection: d.category,
+    author: { '@id': `${SITE.url}/#publisher` },
+    publisher: { '@id': `${SITE.url}/#publisher` },
+  },
+];
+---
+
+<Page
+  title={`${d.seoTitle} | ${SITE.name}`}
+  description={d.description}
+  {path}
+  h1={d.title}
+  eyebrow={d.category}
+  crumbs={[
+    { href: '/articles/', label: '文章' },
+    { href: path, label: d.title },
+  ]}
+  ogType="article"
+  published={d.published}
+  updated={d.updated}
+  metaNote={`约 ${d.minutes} 分钟读完`}
+  {jsonld}
+>
+  <Content />
+
+  <div class="callout">
+    <strong>关于本文</strong>：本文为 {SITE.name} 原创内容。涉及灵动云的价格与政策核对于 {SITE.factsCheckedAt}，之后如有调整，以灵动云结算页与客服答复为准。{LEGAL_NOTE}
+  </div>
+
+  {
+    d.sources.length > 0 && (
+      <>
+        <h2>资料来源</h2>
+        <ul>
+          {d.sources.map((s) => (
+            <li>
+              <a href={s.href} rel="noopener nofollow" target="_blank">{s.label}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  <Fragment slot="side">
+    <div class="card">
+      <h2>相关内容</h2>
+      <ul>
+        {d.related.map((r) => <li><a href={r.href}>{r.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="card">
+      <h2>上一篇 / 下一篇</h2>
+      <ul>
+        {prev && <li><a href={`/articles/${prev.id}/`}>{prev.data.title}</a></li>}
+        {next && <li><a href={`/articles/${next.id}/`}>{next.data.title}</a></li>}
+        <li><a href="/articles/">全部文章</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>前往灵动云</h2>
+      <p style="font-size:.88rem;color:var(--muted)">注册与选购在灵动云服务平台完成。</p>
+      <Aff class="btn btn--pri btn--sm">前往注册</Aff>
+    </div>
+  </Fragment>
+</Page>

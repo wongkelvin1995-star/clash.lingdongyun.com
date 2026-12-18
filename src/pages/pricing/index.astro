@@ -1,0 +1,97 @@
+---
+import Page from '@/layouts/Page.astro';
+import PlanCenter from '@/components/PlanCenter.astro';
+import Aff from '@/components/Aff.astro';
+import { SITE, MAIN, BRAND } from '@/data/site';
+import { PERIODIC_PLANS, CYCLES, OTHER_PLANS, PLAN_RULES, payOnce, perMonth, eligibility, yuan, COUPON, SUB_THRESHOLD } from '@/data/plans';
+const path = '/pricing/';
+const tagCls = { yes: 'tag tag--ok', no: 'tag tag--no', ask: 'tag tag--ask' } as const;
+const year = CYCLES[3];
+const r2 = (n: number) => Math.round(n * 100) / 100;
+---
+
+<Page
+  title={`灵动云 Clash 套餐价格与订阅资格中心：月付、季付、半年付、年付 | ${SITE.name}`}
+  description={`灵动云套餐价格中心：拂风、驭浪、破晓、凌霄四档在月付、季付、半年付、年付下的一次实付与折合每月价格，并逐项标出该订单是否达到 Clash 第三方订阅的申请门槛（年付且实付满 ¥${SUB_THRESHOLD}）。`}
+  {path}
+  h1="灵动云套餐价格与 Clash 订阅资格中心"
+  eyebrow="Pricing Center"
+  lead="同一个套餐，付款周期不同，价格和 Clash 订阅申请资格都不同。切换周期，看一次实付、折合每月、每 GB 单价，以及这笔订单能不能申请订阅链接。"
+  crumbs={[{ href: path, label: '套餐' }]}
+  tone="dark"
+  wide
+  metaNote={`价格核对于 ${SITE.factsCheckedAt} · 实付以灵动云结算页为准`}
+>
+  <h2>周期套餐</h2>
+  <PlanCenter />
+
+  <h2>四档 × 四周期完整对照</h2>
+  <p>每格上面是一次实际付款的金额，下面是折合到每月的价格。折合价只用于比较，不能按这个价格单独购买一个月。</p>
+  <div class="tbl">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">套餐</th>
+          {CYCLES.map((c) => <th scope="col">{c.label}<small style="display:block;font-weight:500">{c.discountLabel}</small></th>)}
+          <th scope="col">Clash 订阅（年付）</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          PERIODIC_PLANS.map((p) => {
+            const e = eligibility(p, year);
+            return (
+              <tr>
+                <th scope="row">{p.name}<small>{p.trafficGB} GB / 月</small></th>
+                {CYCLES.map((c) => <td>{yuan(payOnce(p, c))}<small>{c.months === 1 ? '按月付款' : `折合 ${yuan(perMonth(p, c))}/月`}</small></td>)}
+                <td><span class={tagCls[e.state]}>{e.state === 'yes' ? '达到门槛' : '未达到'}</span></td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+      <caption>另有两年付（8 折）与三年付（75 折），见主站的<a href={MAIN.pricing} rel="noopener">六档周期完整价格表</a>；这两个周期是否符合 Clash 订阅申请条件，需向客服确认。</caption>
+    </table>
+  </div>
+
+  <h2>穿云、不限时流量包与私人定制</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">套餐</th><th scope="col">流量</th><th scope="col">实际付款</th><th scope="col">说明</th><th scope="col">Clash 订阅</th></tr></thead>
+      <tbody>
+        {OTHER_PLANS.map((p) => <tr><th scope="row">{p.name}</th><td>{p.traffic}</td><td>{p.price}</td><td>{p.note}</td><td><span class={tagCls[p.sub]} style="white-space:normal">{p.subNote}</span></td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>优惠码与订阅门槛</h2>
+  <p>资料显示优惠码 <code>{COUPON.code}</code> 适用于四档周期套餐，折扣为 8 折，是否与周期折扣叠加、最终金额多少，以结算页显示为准。它会影响“实付是否达到 ¥{SUB_THRESHOLD}”这件事：</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">套餐</th><th scope="col">年付原价</th><th scope="col">按优惠码计算后</th><th scope="col">对照门槛</th></tr></thead>
+      <tbody>
+        {
+          PERIODIC_PLANS.map((p) => {
+            const after = r2(payOnce(p, year) * COUPON.factor);
+            return <tr><th scope="row">{p.name}</th><td>{yuan(payOnce(p, year))}</td><td>约 {yuan(after)}</td><td><span class={after >= SUB_THRESHOLD ? tagCls.yes : tagCls.ask}>{after >= SUB_THRESHOLD ? '仍达到' : '低于门槛，资格需问客服'}</span></td></tr>;
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>也就是说，拂风年付如果用了优惠码，实付会落到门槛以下。打算申请 Clash 订阅链接的话，请在付款前向灵动云客服确认这种订单是否符合资格。</p>
+
+  <h2>流量与计费规则</h2>
+  <ul>
+    {PLAN_RULES.map((r) => <li>{r}</li>)}
+  </ul>
+
+  <h2>怎么选</h2>
+  <div class="grid g3">
+    <div class="card"><h3>第一次用</h3><p>买拂风月付 {yuan(PERIODIC_PLANS[0].monthly)}，用官方客户端，在晚高峰用几天再决定。这时不具备 Clash 订阅申请条件。</p></div>
+    <div class="card"><h3>确定要用 Clash 客户端</h3><p>选年付且实付满 ¥{SUB_THRESHOLD} 的订单。四档周期套餐的年付原价都达到门槛，最低是拂风 {yuan(payOnce(PERIODIC_PLANS[0], year))}。</p></div>
+    <div class="card"><h3>用量很少</h3><p>穿云年付总价最低，但每 30 天只有 70 GB，而且达不到订阅门槛，只能用官方客户端。</p></div>
+  </div>
+  <p>灵动云{BRAND.founded}才成立，长周期预付的风险需要自己权衡。月付与年付的差额计算见 <a href="/articles/clash-airport-plan-monthly-vs-yearly/">月付与年付价格比较</a>，申请流程见 <a href="/subscription/">订阅申请条件</a>。</p>
+  <p><Aff>前往灵动云查看套餐</Aff></p>
+</Page>

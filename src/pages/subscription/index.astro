@@ -1,0 +1,103 @@
+---
+import Page from '@/layouts/Page.astro';
+import Related from '@/components/Related.astro';
+import { SITE, BRAND } from '@/data/site';
+import { PERIODIC_PLANS, CYCLES, OTHER_PLANS, payOnce, eligibility, yuan, COUPON, SUB_THRESHOLD } from '@/data/plans';
+const path = '/subscription/';
+const year = CYCLES.find((c) => c.key === 'm12')!;
+const fufeng = PERIODIC_PLANS[0];
+const fufengCoupon = Math.round(payOnce(fufeng, year) * COUPON.factor * 100) / 100;
+const tagCls = { yes: 'tag tag--ok', no: 'tag tag--no', ask: 'tag tag--ask' } as const;
+---
+
+<Page
+  title={`Clash 机场订阅：订阅链接是什么与灵动云申请条件 | ${SITE.name}`}
+  description={`Clash 机场订阅说明：订阅链接里包含什么、客户端如何使用它，以及灵动云第三方订阅的申请条件（年付且实付满 ¥${SUB_THRESHOLD}，由客服确认）、各套餐对照、申请步骤与不符合条件时的做法。`}
+  {path}
+  h1="Clash 机场订阅与灵动云订阅申请条件"
+  eyebrow="Subscription"
+  lead="灵动云的 Clash 订阅链接不是每个套餐都自带的。这一页先说明订阅是什么，再列出申请条件、各套餐的对照和申请步骤。"
+  crumbs={[{ href: path, label: '订阅服务' }]}
+  metaNote={`政策核对于 ${SITE.factsCheckedAt}`}
+>
+  <div class="callout">
+    <strong>先说结论</strong>：{BRAND.thirdPartySub.rule}。{BRAND.thirdPartySub.confirm}。灵动云官方客户端对所有套餐开放，不需要订阅链接。本页内容核对于 {SITE.factsCheckedAt}，政策如有调整，以结算页与客服答复为准。
+  </div>
+
+  <h2>Clash 机场订阅是什么</h2>
+  <p>服务商把你有权使用的节点、分组和规则写成一份 Clash 格式的配置，放在一个带有个人标识的网址后面。这个网址就是订阅链接。客户端第一次导入时下载它，之后按设定的间隔重新下载，节点有变动时你不需要手动修改任何东西。</p>
+  <p>订阅链接有三个特点：</p>
+  <ul>
+    <li><strong>它和账号绑定。</strong>链接里的标识对应你的账号，谁拿到链接谁就能用你的流量。</li>
+    <li><strong>它有有效期。</strong>套餐到期或者链接被重置后，原链接不再返回可用的节点。</li>
+    <li><strong>它不等于客户端。</strong>链接只是数据来源，还需要一款 Clash 系客户端来读取它。</li>
+  </ul>
+
+  <h2>灵动云的两种使用方式</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">方式</th><th scope="col">适用套餐</th><th scope="col">需要订阅链接</th><th scope="col">支持系统</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">灵动云官方客户端（默认）</th><td>所有套餐</td><td>不需要，账号登录后节点自动加载</td><td>{BRAND.officialClient.platforms.join('、')}；{BRAND.officialClient.ios}</td></tr>
+        <tr><th scope="row">Clash 系第三方客户端（可选）</th><td>符合申请条件的订单</td><td>需要，向客服申请</td><td>Windows、macOS、Linux、Android，取决于所选客户端</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>申请条件</h2>
+  <ol class="steps">
+    <li><strong>订单为年付</strong>已核对的规则只针对年付订单。</li>
+    <li><strong>该订单实际付款金额达到 ¥{SUB_THRESHOLD}</strong>看的是实付，不是原价。</li>
+    <li><strong>由灵动云客服确认</strong>客服核对订单后决定是否提供链接。</li>
+  </ol>
+
+  <h2>各套餐年付对照</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">套餐</th><th scope="col">年付实付（原价）</th><th scope="col">对照 ¥{SUB_THRESHOLD} 门槛</th></tr></thead>
+      <tbody>
+        {PERIODIC_PLANS.map((p) => { const e = eligibility(p, year); return <tr><th scope="row">{p.name}<small>{p.trafficGB} GB / 月</small></th><td>{yuan(payOnce(p, year))}</td><td><span class={tagCls[e.state]}>{e.state === 'yes' ? '达到' : '未达到'}</span></td></tr>; })}
+        {OTHER_PLANS.map((p) => <tr><th scope="row">{p.name}<small>{p.traffic}</small></th><td>{p.price}</td><td><span class={tagCls[p.sub]}>{p.subNote}</span></td></tr>)}
+      </tbody>
+      <caption>价格核对于 {SITE.factsCheckedAt}，实付以灵动云结算页为准。</caption>
+    </table>
+  </div>
+
+  <h3>需要客服确认的情形</h3>
+  <ul>
+    <li><strong>使用优惠码后低于门槛。</strong>拂风年付原价 {yuan(payOnce(fufeng, year))}，按优惠码 {COUPON.code} 计算后约为 {yuan(fufengCoupon)}，低于 ¥{SUB_THRESHOLD}。这种订单是否符合资格，需要由客服按订单确认。</li>
+    <li><strong>两年付、三年付。</strong>规则里只写了年付，更长周期是否同样适用，需要客服确认。</li>
+    <li><strong>不限时流量包与私人定制。</strong>它们不是年付订单，是否可以申请需要客服答复。</li>
+  </ul>
+  <p>遇到以上任何一种，请在付款之前向灵动云客服确认，不要按推测下单。</p>
+
+  <h2>申请步骤</h2>
+  <ol class="steps">
+    <li><strong>完成符合条件的年付订单</strong>付款前确认结算页的实付金额。</li>
+    <li><strong>联系灵动云客服</strong>登录用户中心，通过在线客服或工单说明需要第三方订阅链接。</li>
+    <li><strong>等待客服核对</strong>客服核对订单后提供专属订阅链接。</li>
+    <li><strong>导入客户端</strong>按 <a href="/guides/subscription/">订阅导入教程</a> 操作，并注意保管链接。</li>
+  </ol>
+
+  <h2>不符合条件怎么办</h2>
+  <p>直接使用灵动云官方客户端。它对所有套餐开放，功能不因为套餐档位而减少。只有 Linux 用户比较特殊：官方客户端的公开资料里没有 Linux 版本，想在 Linux 上使用就需要满足订阅申请条件。</p>
+
+  <h2>拿到链接之后</h2>
+  <ul>
+    <li>把它当作密码保管，不要发到群聊、论坛，也不要出现在截图里。</li>
+    <li>不要把它提交给在线订阅转换网站。</li>
+    <li>怀疑泄露时，联系灵动云客服处理。</li>
+  </ul>
+  <p>更完整的保管方法见 <a href="/articles/clash-subscription-link-safety/">Clash 订阅链接如何管理与保护</a>。</p>
+
+  <Related
+    slot="side"
+    links={[
+      { href: '/pricing/', label: '套餐与订阅资格中心' },
+      { href: '/guides/subscription/', label: '订阅导入与安全教程' },
+      { href: '/articles/lingdongyun-clash-subscription-policy/', label: '文章：申请条件逐条解读' },
+      { href: '/articles/clash-airport-subscription-basics/', label: '文章：购买前需要了解的事项' },
+      { href: '/faq/#faq-apply', label: 'FAQ：订阅申请' },
+    ]}
+  />
+</Page>

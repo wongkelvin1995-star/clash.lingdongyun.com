@@ -1,0 +1,61 @@
+---
+// FAQ Knowledge Hub：分类筛选 + 折叠卡片。全部问答直接输出在 HTML 里，筛选只做显示切换。
+import { FAQ, type FaqGroup } from '@/data/faq';
+interface Props {
+  groups?: FaqGroup[];
+  /** 每组最多显示几条（首页摘要用） */
+  limit?: number;
+  id?: string;
+  /** 分组标题的层级 */
+  level?: 'h2' | 'h3';
+}
+const { groups = FAQ, limit, id = 'faq', level = 'h2' } = Astro.props;
+const H = level;
+---
+
+<div class="faq" id={id}>
+  <div class="faq__tabs" role="group" aria-label="按分类筛选问题">
+    <button type="button" class="chip" data-faq="all" aria-pressed="true">全部</button>
+    {groups.map((g) => <button type="button" class="chip" data-faq={g.key} aria-pressed="false">{g.title}</button>)}
+  </div>
+  {
+    groups.map((g) => {
+      const items = limit ? g.items.slice(0, limit) : g.items;
+      return (
+        <section class="faq__grp" data-grp={g.key} id={`${id}-${g.key}`}>
+          <H>
+            {g.title}
+            <small>{items.length} 个问题</small>
+          </H>
+          {items.map((i) => (
+            <details class="qa">
+              <summary>{i.q}</summary>
+              <div class="qa__a">
+                <p set:html={i.a} />
+              </div>
+            </details>
+          ))}
+        </section>
+      );
+    })
+  }
+</div>
+
+<script is:inline define:vars={{ id }}>
+  (function () {
+    var root = document.getElementById(id);
+    if (!root) return;
+    var tabs = root.querySelectorAll('[data-faq]');
+    function show(key) {
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.faq === key)); });
+      root.querySelectorAll('[data-grp]').forEach(function (g) { g.hidden = key !== 'all' && g.dataset.grp !== key; });
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-faq]');
+      if (b) show(b.dataset.faq);
+    });
+    // 支持 /faq/#faq-apply 这样的直达链接
+    var h = location.hash.replace('#' + id + '-', '');
+    if (location.hash.indexOf('#' + id + '-') === 0 && root.querySelector('[data-grp="' + h + '"]')) show(h);
+  })();
+</script>

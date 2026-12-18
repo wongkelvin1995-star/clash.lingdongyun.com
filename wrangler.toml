@@ -1,0 +1,8 @@
+# Cloudflare Pages 配置
+# 控制台方式：Pages → 创建项目 → 连接仓库 → 构建命令 npm run build → 输出目录 dist → 环境变量 NODE_VERSION=22（或更高）
+# 命令行方式：npm run build && npx wrangler pages deploy dist --project-name clash-lingdongyungw-com
+# 自定义域名：在该 Pages 项目的“自定义域”里添加 clash.lingdongyungw.com（会自动创建 CNAME 并签发证书）。
+# 不要改动 lingdongyungw.com 主域名和其他子域名的项目与 DNS 记录。
+name = "clash-lingdongyungw-com"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
